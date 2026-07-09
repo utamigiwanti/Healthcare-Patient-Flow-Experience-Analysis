@@ -1,0 +1,2145 @@
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "id": "9996135c",
+   "metadata": {
+    "papermill": {
+     "duration": 0.008525,
+     "end_time": "2026-07-09T02:14:20.187535+00:00",
+     "exception": false,
+     "start_time": "2026-07-09T02:14:20.179010+00:00",
+     "status": "completed"
+    },
+    "tags": []
+   },
+   "source": [
+    "# 🏥 Healthcare Patient Flow & Patient Experience Analytics\n",
+    "\n",
+    "## 📌 Project Overview\n",
+    "\n",
+    "Healthcare organizations continuously strive to improve operational efficiency and patient experience. One of the most critical aspects of hospital operations is understanding patient flow, waiting times, admission patterns, and patient satisfaction.\n",
+    "\n",
+    "This project analyzes patient flow data to identify operational bottlenecks, understand patient demographics, evaluate admission patterns, and explore the relationship between waiting time and patient satisfaction.\n",
+    "\n",
+    "### Tools Used\n",
+    "\n",
+    "- Python (Pandas, NumPy, Matplotlib, Seaborn)\n",
+    "- MySQL\n",
+    "- Google Looker Studio\n",
+    "\n",
+    "### Skills Demonstrated\n",
+    "\n",
+    "- Data Cleaning\n",
+    "- Data Quality Assessment\n",
+    "- Feature Engineering\n",
+    "- Exploratory Data Analysis (EDA)\n",
+    "- Business Analytics\n",
+    "- SQL Analysis\n",
+    "- Dashboard Development\n",
+    "- Data Visualization\n",
+    "- Healthcare Analytics\n",
+    "\n",
+    "---\n",
+    "\n",
+    "# 🎯 Business Problem\n",
+    "\n",
+    "Healthcare providers need to answer several operational questions:\n",
+    "\n",
+    "- When are the busiest admission periods?\n",
+    "- Which patient groups experience the longest waiting times?\n",
+    "- Which patients are more likely to be admitted?\n",
+    "- Which referral departments create operational bottlenecks?\n",
+    "- Does waiting time impact patient satisfaction?\n",
+    "\n",
+    "Understanding these patterns can help hospitals improve resource allocation, reduce waiting times, and enhance patient experience.\n",
+    "\n",
+    "---\n",
+    "\n",
+    "# 📂 Dataset Information\n",
+    "\n",
+    "### Dataset\n",
+    "\n",
+    "**Healthcare Analytics Patient Flow Data**\n",
+    "\n",
+    "### Source\n",
+    "\n",
+    "https://www.kaggle.com/datasets/hassanjameelqureshi/healthcare-analytics-patient-flow-data\n",
+    "\n",
+    "### Dataset Description\n",
+    "\n",
+    "The dataset contains patient admission and operational information including:\n",
+    "\n",
+    "| Column | Description |\n",
+    "|----------|-------------|\n",
+    "| Patient Id | Unique patient identifier |\n",
+    "| Patient Admission Date | Date of admission |\n",
+    "| Patient Admission Time | Time of admission |\n",
+    "| Merged | Patient name |\n",
+    "| Patient Gender | Patient gender |\n",
+    "| Patient Age | Patient age |\n",
+    "| Patient Race | Patient race |\n",
+    "| Department Referral | Referred department |\n",
+    "| Patient Admission Flag | Admission status |\n",
+    "| Patient Satisfaction Score | Satisfaction survey score |\n",
+    "| Patient Waittime | Patient waiting time |\n",
+    "\n",
+    "---\n",
+    "\n",
+    "# 🔄 Project Workflow\n",
+    "\n",
+    "```text\n",
+    "Raw Dataset\n",
+    "    ↓\n",
+    "Data Understanding\n",
+    "    ↓\n",
+    "Data Quality Assessment\n",
+    "    ↓\n",
+    "Data Cleaning\n",
+    "    ↓\n",
+    "Feature Engineering\n",
+    "    ↓\n",
+    "Exploratory Data Analysis\n",
+    "    ↓\n",
+    "Business Analysis\n",
+    "    ↓\n",
+    "Dashboard Development\n",
+    "    ↓\n",
+    "Insights & Recommendations\n",
+    "```\n"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "796fb8c2",
+   "metadata": {
+    "papermill": {
+     "duration": 0.004945,
+     "end_time": "2026-07-09T02:14:20.197738+00:00",
+     "exception": false,
+     "start_time": "2026-07-09T02:14:20.192793+00:00",
+     "status": "completed"
+    },
+    "tags": []
+   },
+   "source": [
+    "# 📊 Step 1 — Import Libraries\n",
+    "\n",
+    "The first step is importing all libraries required for data manipulation, visualization, and analysis.\n",
+    "\n",
+    "Libraries used:\n",
+    "\n",
+    "- Pandas\n",
+    "- NumPy\n",
+    "- Matplotlib\n",
+    "- Seaborn"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 1,
+   "id": "9b94afbb",
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2026-07-09T02:14:20.209955Z",
+     "iopub.status.busy": "2026-07-09T02:14:20.209652Z",
+     "iopub.status.idle": "2026-07-09T02:14:24.171929Z",
+     "shell.execute_reply": "2026-07-09T02:14:24.170723Z"
+    },
+    "papermill": {
+     "duration": 3.971806,
+     "end_time": "2026-07-09T02:14:24.174734+00:00",
+     "exception": false,
+     "start_time": "2026-07-09T02:14:20.202928+00:00",
+     "status": "completed"
+    },
+    "tags": []
+   },
+   "outputs": [],
+   "source": [
+    "import pandas as pd\n",
+    "import numpy as np\n",
+    "import matplotlib.pyplot as plt\n",
+    "import seaborn as sns"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "b7bb578a",
+   "metadata": {
+    "papermill": {
+     "duration": 0.005209,
+     "end_time": "2026-07-09T02:14:24.185792+00:00",
+     "exception": false,
+     "start_time": "2026-07-09T02:14:24.180583+00:00",
+     "status": "completed"
+    },
+    "tags": []
+   },
+   "source": [
+    "# 📊 Step 2 — Load Dataset\n",
+    "\n",
+    "The dataset is loaded into a Pandas DataFrame.\n",
+    "\n",
+    "Objectives:\n",
+    "\n",
+    "- Verify successful import\n",
+    "- Review sample records\n",
+    "- Confirm dataset structure"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 2,
+   "id": "a93b91a6",
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2026-07-09T02:14:24.198299Z",
+     "iopub.status.busy": "2026-07-09T02:14:24.197858Z",
+     "iopub.status.idle": "2026-07-09T02:14:25.109060Z",
+     "shell.execute_reply": "2026-07-09T02:14:25.107046Z"
+    },
+    "papermill": {
+     "duration": 0.920762,
+     "end_time": "2026-07-09T02:14:25.111734+00:00",
+     "exception": false,
+     "start_time": "2026-07-09T02:14:24.190972+00:00",
+     "status": "completed"
+    },
+    "tags": []
+   },
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "/kaggle/input/datasets/hassanjameelahmed/healthcare-analytics-patient-flow-data/healthcare_analytics_patient_flow_data.csv\n"
+     ]
+    }
+   ],
+   "source": [
+    "import os\n",
+    "for dirname, _, filenames in os.walk('/kaggle/input'):\n",
+    "    for filename in filenames:\n",
+    "        print(os.path.join(dirname, filename))\n",
+    "import kagglehub"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 3,
+   "id": "3c2840d6",
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2026-07-09T02:14:25.123730Z",
+     "iopub.status.busy": "2026-07-09T02:14:25.123315Z",
+     "iopub.status.idle": "2026-07-09T02:14:25.213317Z",
+     "shell.execute_reply": "2026-07-09T02:14:25.212441Z"
+    },
+    "papermill": {
+     "duration": 0.098197,
+     "end_time": "2026-07-09T02:14:25.215260+00:00",
+     "exception": false,
+     "start_time": "2026-07-09T02:14:25.117063+00:00",
+     "status": "completed"
+    },
+    "tags": []
+   },
+   "outputs": [
+    {
+     "data": {
+      "text/html": [
+       "<div>\n",
+       "<style scoped>\n",
+       "    .dataframe tbody tr th:only-of-type {\n",
+       "        vertical-align: middle;\n",
+       "    }\n",
+       "\n",
+       "    .dataframe tbody tr th {\n",
+       "        vertical-align: top;\n",
+       "    }\n",
+       "\n",
+       "    .dataframe thead th {\n",
+       "        text-align: right;\n",
+       "    }\n",
+       "</style>\n",
+       "<table border=\"1\" class=\"dataframe\">\n",
+       "  <thead>\n",
+       "    <tr style=\"text-align: right;\">\n",
+       "      <th></th>\n",
+       "      <th>Patient Id</th>\n",
+       "      <th>Patient Admission Date</th>\n",
+       "      <th>Patient Admission Time</th>\n",
+       "      <th>Merged</th>\n",
+       "      <th>Patient Gender</th>\n",
+       "      <th>Patient Age</th>\n",
+       "      <th>Patient Race</th>\n",
+       "      <th>Department Referral</th>\n",
+       "      <th>Patient Admission Flag</th>\n",
+       "      <th>Patient Satisfaction Score</th>\n",
+       "      <th>Patient Waittime</th>\n",
+       "    </tr>\n",
+       "  </thead>\n",
+       "  <tbody>\n",
+       "    <tr>\n",
+       "      <th>0</th>\n",
+       "      <td>780-96-6113</td>\n",
+       "      <td>9/9/2024</td>\n",
+       "      <td>9:25:00 AM</td>\n",
+       "      <td>W. Breede</td>\n",
+       "      <td>Female</td>\n",
+       "      <td>63</td>\n",
+       "      <td>African American</td>\n",
+       "      <td>NaN</td>\n",
+       "      <td>Not Admission</td>\n",
+       "      <td>5.0</td>\n",
+       "      <td>32</td>\n",
+       "    </tr>\n",
+       "    <tr>\n",
+       "      <th>1</th>\n",
+       "      <td>714-35-6722</td>\n",
+       "      <td>9/9/2024</td>\n",
+       "      <td>4:42:00 PM</td>\n",
+       "      <td>Y. Baldetti</td>\n",
+       "      <td>Male</td>\n",
+       "      <td>31</td>\n",
+       "      <td>Asian</td>\n",
+       "      <td>Orthopedics</td>\n",
+       "      <td>Not Admission</td>\n",
+       "      <td>NaN</td>\n",
+       "      <td>22</td>\n",
+       "    </tr>\n",
+       "    <tr>\n",
+       "      <th>2</th>\n",
+       "      <td>571-85-3714</td>\n",
+       "      <td>9/9/2024</td>\n",
+       "      <td>12:14:00 AM</td>\n",
+       "      <td>M. Semerad</td>\n",
+       "      <td>Male</td>\n",
+       "      <td>75</td>\n",
+       "      <td>White</td>\n",
+       "      <td>General Practice</td>\n",
+       "      <td>Not Admission</td>\n",
+       "      <td>NaN</td>\n",
+       "      <td>16</td>\n",
+       "    </tr>\n",
+       "    <tr>\n",
+       "      <th>3</th>\n",
+       "      <td>404-43-9499</td>\n",
+       "      <td>9/9/2024</td>\n",
+       "      <td>8:33:00 PM</td>\n",
+       "      <td>K. Blaydes</td>\n",
+       "      <td>Male</td>\n",
+       "      <td>79</td>\n",
+       "      <td>African American</td>\n",
+       "      <td>General Practice</td>\n",
+       "      <td>Admission</td>\n",
+       "      <td>NaN</td>\n",
+       "      <td>38</td>\n",
+       "    </tr>\n",
+       "    <tr>\n",
+       "      <th>4</th>\n",
+       "      <td>552-51-5855</td>\n",
+       "      <td>9/9/2024</td>\n",
+       "      <td>7:25:00 PM</td>\n",
+       "      <td>F. Dickerson</td>\n",
+       "      <td>Female</td>\n",
+       "      <td>24</td>\n",
+       "      <td>African American</td>\n",
+       "      <td>NaN</td>\n",
+       "      <td>Admission</td>\n",
+       "      <td>NaN</td>\n",
+       "      <td>36</td>\n",
+       "    </tr>\n",
+       "  </tbody>\n",
+       "</table>\n",
+       "</div>"
+      ],
+      "text/plain": [
+       "    Patient Id Patient Admission Date Patient Admission Time        Merged  \\\n",
+       "0  780-96-6113               9/9/2024             9:25:00 AM     W. Breede   \n",
+       "1  714-35-6722               9/9/2024             4:42:00 PM   Y. Baldetti   \n",
+       "2  571-85-3714               9/9/2024            12:14:00 AM    M. Semerad   \n",
+       "3  404-43-9499               9/9/2024             8:33:00 PM    K. Blaydes   \n",
+       "4  552-51-5855               9/9/2024             7:25:00 PM  F. Dickerson   \n",
+       "\n",
+       "  Patient Gender  Patient Age      Patient Race Department Referral  \\\n",
+       "0         Female           63  African American                 NaN   \n",
+       "1           Male           31             Asian         Orthopedics   \n",
+       "2           Male           75             White    General Practice   \n",
+       "3           Male           79  African American    General Practice   \n",
+       "4         Female           24  African American                 NaN   \n",
+       "\n",
+       "  Patient Admission Flag  Patient Satisfaction Score  Patient Waittime  \n",
+       "0          Not Admission                         5.0                32  \n",
+       "1          Not Admission                         NaN                22  \n",
+       "2          Not Admission                         NaN                16  \n",
+       "3              Admission                         NaN                38  \n",
+       "4              Admission                         NaN                36  "
+      ]
+     },
+     "execution_count": 3,
+     "metadata": {},
+     "output_type": "execute_result"
+    }
+   ],
+   "source": [
+    "df = pd.read_csv('/kaggle/input/datasets/hassanjameelahmed/healthcare-analytics-patient-flow-data/healthcare_analytics_patient_flow_data.csv')\n",
+    "df.head()"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "75f23e18",
+   "metadata": {
+    "papermill": {
+     "duration": 0.005144,
+     "end_time": "2026-07-09T02:14:25.225763+00:00",
+     "exception": false,
+     "start_time": "2026-07-09T02:14:25.220619+00:00",
+     "status": "completed"
+    },
+    "tags": []
+   },
+   "source": [
+    "# 📊 Step 3 — Data Understanding\n",
+    "\n",
+    "Before performing any cleaning process, it is important to understand the dataset.\n",
+    "\n",
+    "Activities performed:\n",
+    "\n",
+    "- Check dataset dimensions\n",
+    "- Review column names\n",
+    "- Inspect data types\n",
+    "- Generate descriptive statistics\n",
+    "\n",
+    "Questions answered:\n",
+    "\n",
+    "- How many records exist?\n",
+    "- What variables are available?\n",
+    "- Which fields are categorical or numerical?"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 4,
+   "id": "6f0d9139",
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2026-07-09T02:14:25.237682Z",
+     "iopub.status.busy": "2026-07-09T02:14:25.237406Z",
+     "iopub.status.idle": "2026-07-09T02:14:25.242054Z",
+     "shell.execute_reply": "2026-07-09T02:14:25.241303Z"
+    },
+    "papermill": {
+     "duration": 0.012744,
+     "end_time": "2026-07-09T02:14:25.243582+00:00",
+     "exception": false,
+     "start_time": "2026-07-09T02:14:25.230838+00:00",
+     "status": "completed"
+    },
+    "tags": []
+   },
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "(9216, 11)\n"
+     ]
+    }
+   ],
+   "source": [
+    "# DATASET SHAPE\n",
+    "print(df.shape)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 5,
+   "id": "d2f5a50e",
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2026-07-09T02:14:25.257334Z",
+     "iopub.status.busy": "2026-07-09T02:14:25.257016Z",
+     "iopub.status.idle": "2026-07-09T02:14:25.263307Z",
+     "shell.execute_reply": "2026-07-09T02:14:25.262522Z"
+    },
+    "papermill": {
+     "duration": 0.014755,
+     "end_time": "2026-07-09T02:14:25.264769+00:00",
+     "exception": false,
+     "start_time": "2026-07-09T02:14:25.250014+00:00",
+     "status": "completed"
+    },
+    "tags": []
+   },
+   "outputs": [
+    {
+     "data": {
+      "text/plain": [
+       "Index(['Patient Id', 'Patient Admission Date', 'Patient Admission Time',\n",
+       "       'Merged', 'Patient Gender', 'Patient Age', 'Patient Race',\n",
+       "       'Department Referral', 'Patient Admission Flag',\n",
+       "       'Patient Satisfaction Score', 'Patient Waittime'],\n",
+       "      dtype='object')"
+      ]
+     },
+     "execution_count": 5,
+     "metadata": {},
+     "output_type": "execute_result"
+    }
+   ],
+   "source": [
+    "#COLUMN LIST\n",
+    "df.columns"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 6,
+   "id": "6e204c98",
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2026-07-09T02:14:25.278275Z",
+     "iopub.status.busy": "2026-07-09T02:14:25.277910Z",
+     "iopub.status.idle": "2026-07-09T02:14:25.311071Z",
+     "shell.execute_reply": "2026-07-09T02:14:25.309430Z"
+    },
+    "papermill": {
+     "duration": 0.042139,
+     "end_time": "2026-07-09T02:14:25.313094+00:00",
+     "exception": false,
+     "start_time": "2026-07-09T02:14:25.270955+00:00",
+     "status": "completed"
+    },
+    "tags": []
+   },
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "<class 'pandas.core.frame.DataFrame'>\n",
+      "RangeIndex: 9216 entries, 0 to 9215\n",
+      "Data columns (total 11 columns):\n",
+      " #   Column                      Non-Null Count  Dtype  \n",
+      "---  ------                      --------------  -----  \n",
+      " 0   Patient Id                  9216 non-null   object \n",
+      " 1   Patient Admission Date      9216 non-null   object \n",
+      " 2   Patient Admission Time      9216 non-null   object \n",
+      " 3   Merged                      9216 non-null   object \n",
+      " 4   Patient Gender              9216 non-null   object \n",
+      " 5   Patient Age                 9216 non-null   int64  \n",
+      " 6   Patient Race                9216 non-null   object \n",
+      " 7   Department Referral         3816 non-null   object \n",
+      " 8   Patient Admission Flag      9216 non-null   object \n",
+      " 9   Patient Satisfaction Score  2517 non-null   float64\n",
+      " 10  Patient Waittime            9216 non-null   int64  \n",
+      "dtypes: float64(1), int64(2), object(8)\n",
+      "memory usage: 792.1+ KB\n"
+     ]
+    }
+   ],
+   "source": [
+    "#DATA TYPES\n",
+    "df.info()"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "29cc0252",
+   "metadata": {
+    "papermill": {
+     "duration": 0.00761,
+     "end_time": "2026-07-09T02:14:25.327155+00:00",
+     "exception": false,
+     "start_time": "2026-07-09T02:14:25.319545+00:00",
+     "status": "completed"
+    },
+    "tags": []
+   },
+   "source": [
+    "# 📊 Step 4 — Data Quality Assessment\n",
+    "\n",
+    "Data quality assessment ensures reliable analysis results.\n",
+    "\n",
+    "### Missing Value Analysis\n",
+    "\n",
+    "Missing values were identified and quantified for all columns.\n",
+    "\n",
+    "There are High Missing Values in:\n",
+    "\n",
+    "- Department Referral\n",
+    "- Patient Satisfaction Score\n",
+    "\n",
+    "So special attention was given."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 7,
+   "id": "ef9ffea5",
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2026-07-09T02:14:25.344087Z",
+     "iopub.status.busy": "2026-07-09T02:14:25.343694Z",
+     "iopub.status.idle": "2026-07-09T02:14:25.369622Z",
+     "shell.execute_reply": "2026-07-09T02:14:25.367709Z"
+    },
+    "papermill": {
+     "duration": 0.039994,
+     "end_time": "2026-07-09T02:14:25.373312+00:00",
+     "exception": false,
+     "start_time": "2026-07-09T02:14:25.333318+00:00",
+     "status": "completed"
+    },
+    "tags": []
+   },
+   "outputs": [
+    {
+     "data": {
+      "text/html": [
+       "<div>\n",
+       "<style scoped>\n",
+       "    .dataframe tbody tr th:only-of-type {\n",
+       "        vertical-align: middle;\n",
+       "    }\n",
+       "\n",
+       "    .dataframe tbody tr th {\n",
+       "        vertical-align: top;\n",
+       "    }\n",
+       "\n",
+       "    .dataframe thead th {\n",
+       "        text-align: right;\n",
+       "    }\n",
+       "</style>\n",
+       "<table border=\"1\" class=\"dataframe\">\n",
+       "  <thead>\n",
+       "    <tr style=\"text-align: right;\">\n",
+       "      <th></th>\n",
+       "      <th>Missing Count</th>\n",
+       "      <th>Missing Percentage</th>\n",
+       "    </tr>\n",
+       "  </thead>\n",
+       "  <tbody>\n",
+       "    <tr>\n",
+       "      <th>Patient Satisfaction Score</th>\n",
+       "      <td>6699</td>\n",
+       "      <td>72.69</td>\n",
+       "    </tr>\n",
+       "    <tr>\n",
+       "      <th>Department Referral</th>\n",
+       "      <td>5400</td>\n",
+       "      <td>58.59</td>\n",
+       "    </tr>\n",
+       "    <tr>\n",
+       "      <th>Patient Id</th>\n",
+       "      <td>0</td>\n",
+       "      <td>0.00</td>\n",
+       "    </tr>\n",
+       "    <tr>\n",
+       "      <th>Patient Admission Time</th>\n",
+       "      <td>0</td>\n",
+       "      <td>0.00</td>\n",
+       "    </tr>\n",
+       "    <tr>\n",
+       "      <th>Patient Admission Date</th>\n",
+       "      <td>0</td>\n",
+       "      <td>0.00</td>\n",
+       "    </tr>\n",
+       "    <tr>\n",
+       "      <th>Merged</th>\n",
+       "      <td>0</td>\n",
+       "      <td>0.00</td>\n",
+       "    </tr>\n",
+       "    <tr>\n",
+       "      <th>Patient Gender</th>\n",
+       "      <td>0</td>\n",
+       "      <td>0.00</td>\n",
+       "    </tr>\n",
+       "    <tr>\n",
+       "      <th>Patient Race</th>\n",
+       "      <td>0</td>\n",
+       "      <td>0.00</td>\n",
+       "    </tr>\n",
+       "    <tr>\n",
+       "      <th>Patient Age</th>\n",
+       "      <td>0</td>\n",
+       "      <td>0.00</td>\n",
+       "    </tr>\n",
+       "    <tr>\n",
+       "      <th>Patient Admission Flag</th>\n",
+       "      <td>0</td>\n",
+       "      <td>0.00</td>\n",
+       "    </tr>\n",
+       "    <tr>\n",
+       "      <th>Patient Waittime</th>\n",
+       "      <td>0</td>\n",
+       "      <td>0.00</td>\n",
+       "    </tr>\n",
+       "  </tbody>\n",
+       "</table>\n",
+       "</div>"
+      ],
+      "text/plain": [
+       "                            Missing Count  Missing Percentage\n",
+       "Patient Satisfaction Score           6699               72.69\n",
+       "Department Referral                  5400               58.59\n",
+       "Patient Id                              0                0.00\n",
+       "Patient Admission Time                  0                0.00\n",
+       "Patient Admission Date                  0                0.00\n",
+       "Merged                                  0                0.00\n",
+       "Patient Gender                          0                0.00\n",
+       "Patient Race                            0                0.00\n",
+       "Patient Age                             0                0.00\n",
+       "Patient Admission Flag                  0                0.00\n",
+       "Patient Waittime                        0                0.00"
+      ]
+     },
+     "execution_count": 7,
+     "metadata": {},
+     "output_type": "execute_result"
+    }
+   ],
+   "source": [
+    "# Missing values analysis in percentage\n",
+    "missing = pd.DataFrame({\n",
+    "    'Missing Count' : df.isnull().sum(),\n",
+    "    'Missing Percentage' : round(df.isnull().sum()/len(df)*100,2)\n",
+    "})\n",
+    "missing.sort_values('Missing Percentage', ascending = False)"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "e9ca4222",
+   "metadata": {
+    "papermill": {
+     "duration": 0.008217,
+     "end_time": "2026-07-09T02:14:25.389135+00:00",
+     "exception": false,
+     "start_time": "2026-07-09T02:14:25.380918+00:00",
+     "status": "completed"
+    },
+    "tags": []
+   },
+   "source": [
+    "### Duplicate Analysis\n",
+    "\n",
+    "Duplicate records were checked and evaluated."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 8,
+   "id": "b010f113",
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2026-07-09T02:14:25.406188Z",
+     "iopub.status.busy": "2026-07-09T02:14:25.405863Z",
+     "iopub.status.idle": "2026-07-09T02:14:25.425402Z",
+     "shell.execute_reply": "2026-07-09T02:14:25.424417Z"
+    },
+    "papermill": {
+     "duration": 0.030898,
+     "end_time": "2026-07-09T02:14:25.427091+00:00",
+     "exception": false,
+     "start_time": "2026-07-09T02:14:25.396193+00:00",
+     "status": "completed"
+    },
+    "tags": []
+   },
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "0\n"
+     ]
+    }
+   ],
+   "source": [
+    "print(df.duplicated().sum())\n",
+    "# If theres any, remove duplicate\n",
+    "df = df.drop_duplicates()"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "0a197f33",
+   "metadata": {
+    "papermill": {
+     "duration": 0.005776,
+     "end_time": "2026-07-09T02:14:25.439397+00:00",
+     "exception": false,
+     "start_time": "2026-07-09T02:14:25.433621+00:00",
+     "status": "completed"
+    },
+    "tags": []
+   },
+   "source": [
+    "### Data Consistency Check\n",
+    "\n",
+    "Categorical variables were inspected for inconsistent values.\n",
+    "\n",
+    "Example:\n",
+    "\n",
+    "'Femaleemale'\n",
+    "in Patient Gender.\n",
+    "\n",
+    "This value was identified as a typo and corrected.\n"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 9,
+   "id": "f96fd6f0",
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2026-07-09T02:14:25.452744Z",
+     "iopub.status.busy": "2026-07-09T02:14:25.452434Z",
+     "iopub.status.idle": "2026-07-09T02:14:25.461111Z",
+     "shell.execute_reply": "2026-07-09T02:14:25.459545Z"
+    },
+    "papermill": {
+     "duration": 0.018533,
+     "end_time": "2026-07-09T02:14:25.463790+00:00",
+     "exception": false,
+     "start_time": "2026-07-09T02:14:25.445257+00:00",
+     "status": "completed"
+    },
+    "tags": []
+   },
+   "outputs": [
+    {
+     "data": {
+      "text/plain": [
+       "Patient Gender\n",
+       "Male           4729\n",
+       "Female         4470\n",
+       "Femaleemale      17\n",
+       "Name: count, dtype: int64"
+      ]
+     },
+     "execution_count": 9,
+     "metadata": {},
+     "output_type": "execute_result"
+    }
+   ],
+   "source": [
+    "df['Patient Gender'].value_counts()"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "eeec00eb",
+   "metadata": {
+    "papermill": {
+     "duration": 0.005919,
+     "end_time": "2026-07-09T02:14:25.476868+00:00",
+     "exception": false,
+     "start_time": "2026-07-09T02:14:25.470949+00:00",
+     "status": "completed"
+    },
+    "tags": []
+   },
+   "source": [
+    "# 🧹 Step 5 — Data Cleaning\n",
+    "\n",
+    "Several cleaning procedures were applied.\n",
+    "\n",
+    "### Gender Standardization\n",
+    "\n",
+    "Corrected inconsistent gender values."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 10,
+   "id": "c0123ec3",
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2026-07-09T02:14:25.490368Z",
+     "iopub.status.busy": "2026-07-09T02:14:25.490022Z",
+     "iopub.status.idle": "2026-07-09T02:14:25.499909Z",
+     "shell.execute_reply": "2026-07-09T02:14:25.499126Z"
+    },
+    "papermill": {
+     "duration": 0.019879,
+     "end_time": "2026-07-09T02:14:25.502609+00:00",
+     "exception": false,
+     "start_time": "2026-07-09T02:14:25.482730+00:00",
+     "status": "completed"
+    },
+    "tags": []
+   },
+   "outputs": [
+    {
+     "data": {
+      "text/plain": [
+       "Patient Gender\n",
+       "Male      4729\n",
+       "Female    4487\n",
+       "Name: count, dtype: int64"
+      ]
+     },
+     "execution_count": 10,
+     "metadata": {},
+     "output_type": "execute_result"
+    }
+   ],
+   "source": [
+    "df['Patient Gender'] = (\n",
+    "    df['Patient Gender']\n",
+    "    .replace('Femaleemale', 'Female') #fix the typo to 'Female'\n",
+    ")\n",
+    "df['Patient Gender'].value_counts()"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "cb57d6f4",
+   "metadata": {
+    "papermill": {
+     "duration": 0.007454,
+     "end_time": "2026-07-09T02:14:25.517591+00:00",
+     "exception": false,
+     "start_time": "2026-07-09T02:14:25.510137+00:00",
+     "status": "completed"
+    },
+    "tags": []
+   },
+   "source": [
+    "### Department Referral Handling\n",
+    "\n",
+    "Missing referral values were replaced with:\n",
+    "\n",
+    "```text\n",
+    "No Referral\n",
+    "```"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "b30aaf94",
+   "metadata": {
+    "papermill": {
+     "duration": 0.007806,
+     "end_time": "2026-07-09T02:14:25.531618+00:00",
+     "exception": false,
+     "start_time": "2026-07-09T02:14:25.523812+00:00",
+     "status": "completed"
+    },
+    "tags": []
+   },
+   "source": [
+    "Insight : The gender distribution in this data is balanced."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 11,
+   "id": "22eb701f",
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2026-07-09T02:14:25.546554Z",
+     "iopub.status.busy": "2026-07-09T02:14:25.546151Z",
+     "iopub.status.idle": "2026-07-09T02:14:25.555620Z",
+     "shell.execute_reply": "2026-07-09T02:14:25.553747Z"
+    },
+    "papermill": {
+     "duration": 0.020328,
+     "end_time": "2026-07-09T02:14:25.558669+00:00",
+     "exception": false,
+     "start_time": "2026-07-09T02:14:25.538341+00:00",
+     "status": "completed"
+    },
+    "tags": []
+   },
+   "outputs": [],
+   "source": [
+    "df['Department Referral'] = (\n",
+    "    df['Department Referral']\n",
+    "    .fillna('No Referral') #Fill missing values with 'No Referral'\n",
+    "    )"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "766d455b",
+   "metadata": {
+    "papermill": {
+     "duration": 0.00583,
+     "end_time": "2026-07-09T02:14:25.570629+00:00",
+     "exception": false,
+     "start_time": "2026-07-09T02:14:25.564799+00:00",
+     "status": "completed"
+    },
+    "tags": []
+   },
+   "source": [
+    "### Satisfaction Score Handling\n",
+    "\n",
+    "Due to the high percentage of missing values, no imputation was performed.\n",
+    "\n",
+    "Analyses involving satisfaction scores only considered available responses."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 12,
+   "id": "8d3da7a5",
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2026-07-09T02:14:25.584300Z",
+     "iopub.status.busy": "2026-07-09T02:14:25.583863Z",
+     "iopub.status.idle": "2026-07-09T02:14:25.590571Z",
+     "shell.execute_reply": "2026-07-09T02:14:25.589337Z"
+    },
+    "papermill": {
+     "duration": 0.015681,
+     "end_time": "2026-07-09T02:14:25.592053+00:00",
+     "exception": false,
+     "start_time": "2026-07-09T02:14:25.576372+00:00",
+     "status": "completed"
+    },
+    "tags": []
+   },
+   "outputs": [],
+   "source": [
+    "df['Satisfaction_Provided'] = (\n",
+    "    df['Patient Satisfaction Score']\n",
+    "    .notna()\n",
+    ")"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "034037bb",
+   "metadata": {
+    "papermill": {
+     "duration": 0.00537,
+     "end_time": "2026-07-09T02:14:25.603116+00:00",
+     "exception": false,
+     "start_time": "2026-07-09T02:14:25.597746+00:00",
+     "status": "completed"
+    },
+    "tags": []
+   },
+   "source": [
+    "\n",
+    "# ⚙️ Step 6 — Feature Engineering\n",
+    "\n",
+    "Several additional variables were created to support business analysis.\n",
+    "\n",
+    "### Admission Datetime\n",
+    "\n",
+    "Combined admission date and time into a single timestamp."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 13,
+   "id": "e20e98b8",
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2026-07-09T02:14:25.616619Z",
+     "iopub.status.busy": "2026-07-09T02:14:25.616250Z",
+     "iopub.status.idle": "2026-07-09T02:14:25.654185Z",
+     "shell.execute_reply": "2026-07-09T02:14:25.652258Z"
+    },
+    "papermill": {
+     "duration": 0.047937,
+     "end_time": "2026-07-09T02:14:25.656614+00:00",
+     "exception": false,
+     "start_time": "2026-07-09T02:14:25.608677+00:00",
+     "status": "completed"
+    },
+    "tags": []
+   },
+   "outputs": [],
+   "source": [
+    "# Create Datetime\n",
+    "df['Admission_Datetime'] = (\n",
+    "    pd.to_datetime (\n",
+    "        df['Patient Admission Date'] + ' ' +\n",
+    "        df['Patient Admission Time'],\n",
+    "        format='%d/%m/%Y %I:%M:%S %p'\n",
+    "    )\n",
+    ")"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "7dde4d20",
+   "metadata": {
+    "papermill": {
+     "duration": 0.005392,
+     "end_time": "2026-07-09T02:14:25.667774+00:00",
+     "exception": false,
+     "start_time": "2026-07-09T02:14:25.662382+00:00",
+     "status": "completed"
+    },
+    "tags": []
+   },
+   "source": [
+    "### Admission Hour\n",
+    "\n",
+    "Extracted admission hour.\n",
+    "\n",
+    "Purpose:\n",
+    "\n",
+    "- Peak hour analysis"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 14,
+   "id": "fc6ea713",
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2026-07-09T02:14:25.680920Z",
+     "iopub.status.busy": "2026-07-09T02:14:25.680510Z",
+     "iopub.status.idle": "2026-07-09T02:14:25.688716Z",
+     "shell.execute_reply": "2026-07-09T02:14:25.687273Z"
+    },
+    "papermill": {
+     "duration": 0.018024,
+     "end_time": "2026-07-09T02:14:25.691183+00:00",
+     "exception": false,
+     "start_time": "2026-07-09T02:14:25.673159+00:00",
+     "status": "completed"
+    },
+    "tags": []
+   },
+   "outputs": [],
+   "source": [
+    "df['Admission_Hour'] = (\n",
+    "    df['Admission_Datetime']\n",
+    "    .dt.hour\n",
+    ")"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "06e64955",
+   "metadata": {
+    "papermill": {
+     "duration": 0.006134,
+     "end_time": "2026-07-09T02:14:25.703547+00:00",
+     "exception": false,
+     "start_time": "2026-07-09T02:14:25.697413+00:00",
+     "status": "completed"
+    },
+    "tags": []
+   },
+   "source": [
+    "### Admission Day\n",
+    "\n",
+    "Extracted day of week.\n",
+    "\n",
+    "Purpose:\n",
+    "\n",
+    "- Busiest day analysis"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 15,
+   "id": "ef489d36",
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2026-07-09T02:14:25.717890Z",
+     "iopub.status.busy": "2026-07-09T02:14:25.717524Z",
+     "iopub.status.idle": "2026-07-09T02:14:25.726245Z",
+     "shell.execute_reply": "2026-07-09T02:14:25.724692Z"
+    },
+    "papermill": {
+     "duration": 0.018462,
+     "end_time": "2026-07-09T02:14:25.728454+00:00",
+     "exception": false,
+     "start_time": "2026-07-09T02:14:25.709992+00:00",
+     "status": "completed"
+    },
+    "tags": []
+   },
+   "outputs": [],
+   "source": [
+    "df['Admission_Day'] = (\n",
+    "    df['Admission_Datetime']\n",
+    "    .dt.day_name()\n",
+    ")"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "c011b0c2",
+   "metadata": {
+    "papermill": {
+     "duration": 0.005497,
+     "end_time": "2026-07-09T02:14:25.739691+00:00",
+     "exception": false,
+     "start_time": "2026-07-09T02:14:25.734194+00:00",
+     "status": "completed"
+    },
+    "tags": []
+   },
+   "source": [
+    "### Admission Month\n",
+    "\n",
+    "Extracted month.\n",
+    "\n",
+    "Purpose:\n",
+    "\n",
+    "- Monthly trend analysis"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 16,
+   "id": "e6983d4e",
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2026-07-09T02:14:25.752995Z",
+     "iopub.status.busy": "2026-07-09T02:14:25.752630Z",
+     "iopub.status.idle": "2026-07-09T02:14:25.760683Z",
+     "shell.execute_reply": "2026-07-09T02:14:25.759484Z"
+    },
+    "papermill": {
+     "duration": 0.017527,
+     "end_time": "2026-07-09T02:14:25.762733+00:00",
+     "exception": false,
+     "start_time": "2026-07-09T02:14:25.745206+00:00",
+     "status": "completed"
+    },
+    "tags": []
+   },
+   "outputs": [],
+   "source": [
+    "df['Admission_Month'] = (\n",
+    "    df['Admission_Datetime']\n",
+    "    .dt.month_name()\n",
+    ")"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "c378c71d",
+   "metadata": {
+    "papermill": {
+     "duration": 0.00571,
+     "end_time": "2026-07-09T02:14:25.774286+00:00",
+     "exception": false,
+     "start_time": "2026-07-09T02:14:25.768576+00:00",
+     "status": "completed"
+    },
+    "tags": []
+   },
+   "source": [
+    "### Age Group\n",
+    "\n",
+    "Patients were segmented into:\n",
+    "\n",
+    "| Age Group | Age Range |\n",
+    "|------------|------------|\n",
+    "| Child | < 18 |\n",
+    "| Young Adult | 18 - 39 |\n",
+    "| Adult | 40 - 59 |\n",
+    "| Senior | 60+ |\n",
+    "\n",
+    "Purpose:\n",
+    "\n",
+    "- Demographic analysis\n",
+    "- Admission analysis\n",
+    "- Wait time analysis"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 17,
+   "id": "a73b9db2",
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2026-07-09T02:14:25.787778Z",
+     "iopub.status.busy": "2026-07-09T02:14:25.787389Z",
+     "iopub.status.idle": "2026-07-09T02:14:25.796266Z",
+     "shell.execute_reply": "2026-07-09T02:14:25.795051Z"
+    },
+    "papermill": {
+     "duration": 0.018427,
+     "end_time": "2026-07-09T02:14:25.798431+00:00",
+     "exception": false,
+     "start_time": "2026-07-09T02:14:25.780004+00:00",
+     "status": "completed"
+    },
+    "tags": []
+   },
+   "outputs": [],
+   "source": [
+    "def age_group(age) :\n",
+    "  if age < 18 :\n",
+    "    return 'Child'\n",
+    "  elif age < 40 :\n",
+    "    return 'Young Adult'\n",
+    "  elif age < 60 :\n",
+    "    return 'Adult'\n",
+    "  else :\n",
+    "    return 'Senior'\n",
+    "\n",
+    "df['Age_Group'] = (\n",
+    "    df['Patient Age']\n",
+    "    .apply(age_group)\n",
+    ")"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "035e54b7",
+   "metadata": {
+    "papermill": {
+     "duration": 0.005488,
+     "end_time": "2026-07-09T02:14:25.809753+00:00",
+     "exception": false,
+     "start_time": "2026-07-09T02:14:25.804265+00:00",
+     "status": "completed"
+    },
+    "tags": []
+   },
+   "source": [
+    "### Admission Binary\n",
+    "\n",
+    "Created binary admission indicator:\n",
+    "\n",
+    "```text\n",
+    "Admission = 1\n",
+    "Not Admission = 0\n",
+    "```\n",
+    "\n",
+    "Purpose:\n",
+    "\n",
+    "- Admission rate calculations\n"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 18,
+   "id": "ed90442a",
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2026-07-09T02:14:25.822948Z",
+     "iopub.status.busy": "2026-07-09T02:14:25.822584Z",
+     "iopub.status.idle": "2026-07-09T02:14:25.829615Z",
+     "shell.execute_reply": "2026-07-09T02:14:25.828683Z"
+    },
+    "papermill": {
+     "duration": 0.015679,
+     "end_time": "2026-07-09T02:14:25.831089+00:00",
+     "exception": false,
+     "start_time": "2026-07-09T02:14:25.815410+00:00",
+     "status": "completed"
+    },
+    "tags": []
+   },
+   "outputs": [],
+   "source": [
+    "df['Admission_Binary'] = (\n",
+    "    df['Patient Admission Flag']\n",
+    "    .eq('Admission')\n",
+    "    .astype(int)\n",
+    ")"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "7fe02b57",
+   "metadata": {
+    "papermill": {
+     "duration": 0.005211,
+     "end_time": "2026-07-09T02:14:25.841945+00:00",
+     "exception": false,
+     "start_time": "2026-07-09T02:14:25.836734+00:00",
+     "status": "completed"
+    },
+    "tags": []
+   },
+   "source": [
+    "# 📈 Step 7 — Exploratory Data Analysis (EDA)\n",
+    "\n",
+    "EDA was conducted to understand overall patient behavior and operational patterns.\n",
+    "\n",
+    "### Age Distribution\n",
+    "\n",
+    "Objective:\n",
+    "\n",
+    "Identify dominant patient age groups."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 19,
+   "id": "e969dccb",
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2026-07-09T02:14:25.855799Z",
+     "iopub.status.busy": "2026-07-09T02:14:25.855542Z",
+     "iopub.status.idle": "2026-07-09T02:14:26.094239Z",
+     "shell.execute_reply": "2026-07-09T02:14:26.093061Z"
+    },
+    "papermill": {
+     "duration": 0.249024,
+     "end_time": "2026-07-09T02:14:26.096876+00:00",
+     "exception": false,
+     "start_time": "2026-07-09T02:14:25.847852+00:00",
+     "status": "completed"
+    },
+    "tags": []
+   },
+   "outputs": [
+    {
+     "data": {
+      "image/png": "iVBORw0KGgoAAAANSUhEUgAAArcAAAHWCAYAAABt3aEVAAAAOnRFWHRTb2Z0d2FyZQBNYXRwbG90bGliIHZlcnNpb24zLjEwLjAsIGh0dHBzOi8vbWF0cGxvdGxpYi5vcmcvlHJYcgAAAAlwSFlzAAAPYQAAD2EBqD+naQAAQAhJREFUeJzt3XlYVeX+///XZkYRCESGYlDLAcfUVGw4pRQpWakNlhqW2dHQ41BmngaHMstKrQ5q9THsa5rlOWllaopTg0OKac5paXhUwCFBHEDh/v3hj33aoQYIbFg8H9e1rqu97nvv+71u19nntW/WXttmjDECAAAALMDF2QUAAAAAZYVwCwAAAMsg3AIAAMAyCLcAAACwDMItAAAALINwCwAAAMsg3AIAAMAyCLcAAACwDMItAAAALINwC6DKmjlzpmw2m/bv3+/sUizJZrNpzJgx5T7OqlWrZLPZtGrVKvu+W2+9VU2bNi33sSVp//79stlsmjlzZoWMB6B8EW4BlLnC0Fm4eXl5qUGDBho0aJAyMjJK/HqvvPKKFixYUPaFFsPp06c1ZswYh+BVXIsWLZLNZlNYWJgKCgrKvrgSiIqKsv97uLi4yN/fX82aNdMTTzyh9evXl9k4c+bM0ZQpU8rs9cpSZa4NQNmxGWOMs4sAYC0zZ87Uo48+qnHjxqlu3bo6e/asvvvuO82aNUuRkZHatm2batSoUezX8/Hx0X333VdkZS0/P1/nzp2Tp6enbDZbGR/FBUePHlVQUJBGjx5d4lXMXr16ac2aNdq/f7+WLVum2NjYcqmxOKKionTVVVfpqaeekiSdPHlSO3fu1Lx585Senq5hw4Zp0qRJDs85e/as3Nzc5ObmVuxx7rrrLm3btq1Eq+kFBQXKy8uTh4eHXFwurLnceuutOnr0qLZt21bs1yltbcYY5ebmyt3dXa6urmU2HgDnKP47FgCUUOfOndWmTRtJ0uOPP67AwEBNmjRJn3/+uR566KErfn1XV9dKG0ZOnTqlzz//XBMmTFBycrJmz57t1HArSVdffbV69+7tsO+1117Tww8/rMmTJ+u6667TwIED7W1eXl7lWs/Zs2ftgba8x7qcwr8uALAGLksAUGE6duwoSdq3b58k6Y033lCHDh0UGBgob29vtW7dWv/+978dnmOz2XTq1Cl9+OGH9j+r9+3bV9Klr7ldvHixbr75ZtWsWVO1atVSfHy8tm/f7tCnb9++8vHx0cGDB3XvvffKx8dHQUFBevrpp5Wfny/pwrWYQUFBkqSxY8faxy/OCu78+fN15swZ3X///erZs6c+++wznT17tki/M2fO6B//+Idq166tWrVq6e6779bBgwcvOs7Bgwf12GOPKTg4WJ6enmrSpIk++OCDv6zlcry9vTVr1iwFBARo/Pjx+uMf8/5cw8mTJzV06FBFRUXJ09NTderU0e23365NmzZJurDa+tVXX+m3336zz1VUVJSk/11XO3fuXD3//PO6+uqrVaNGDWVnZ1/0mttCqamp6tChg7y9vVW3bl1Nnz7dof1S58CfX/NytV3qmtsVK1bYzyN/f3/dc8892rlzp0OfMWPGyGazae/everbt6/8/f3l5+enRx99VKdPny7ePwKAMsXKLYAK88svv0iSAgMDJUlvvfWW7r77bvXq1Ut5eXmaO3eu7r//fi1cuFDx8fGSpFmzZunxxx9X27Zt9cQTT0iS6tevf8kxZs2apYSEBMXFxem1117T6dOnNW3aNN1000368ccf7YFGunBZQ1xcnNq1a6c33nhDKSkpevPNN1W/fn0NHDhQQUFBmjZtmgYOHKhu3bqpe/fukqTmzZv/5bHOnj1bt912m0JCQtSzZ089++yz+vLLL3X//fc79Ovbt68+/fRT9enTR+3bt9fq1avtx/5HGRkZat++vWw2mwYNGqSgoCAtXrxY/fr1U3Z2toYOHfqXNV2Kj4+PunXrphkzZmjHjh1q0qTJRfsNGDBA//73vzVo0CBFR0fr2LFj+u6777Rz5061atVKzz33nLKysvTf//5XkydPtr/2H7300kvy8PDQ008/rdzcXHl4eFyyrt9//11dunTRAw88oIceekiffvqpBg4cKA8PDz322GMlOsbi1PZHKSkp6ty5s+rVq6cxY8bozJkzeuedd3TjjTdq06ZNDueRJD3wwAOqW7euJkyYoE2bNun//u//VKdOHb322mslqhNAGTAAUMaSk5ONJJOSkmKOHDliDhw4YObOnWsCAwONt7e3+e9//2uMMeb06dMOz8vLyzNNmzY1HTt2dNhfs2ZNk5CQcMlx9u3bZ4wx5uTJk8bf39/079/foV96errx8/Nz2J+QkGAkmXHjxjn0vf76603r1q3tj48cOWIkmdGjRxf7+DMyMoybm5t5//337fs6dOhg7rnnHod+qampRpIZOnSow/6+ffsWGbNfv34mNDTUHD161KFvz549jZ+fX5G5/LPIyEgTHx9/yfbJkycbSebzzz+37/tzDX5+fiYxMfGy48THx5vIyMgi+1euXGkkmXr16hWptbBt5cqV9n1/+9vfjCTz5ptv2vfl5uaali1bmjp16pi8vDxjTNFz4HKveana9u3bZySZ5ORk+77CcY4dO2bft2XLFuPi4mIeeeQR+77Ro0cbSeaxxx5zeM1u3bqZwMDAImMBKH9clgCg3MTGxiooKEjh4eHq2bOnfHx8NH/+fF199dWSLvxJvNDvv/+urKws3XzzzfY/c5fUsmXLdOLECT300EM6evSofXN1dVW7du20cuXKIs8ZMGCAw+Obb75Zv/76a6nGLzR37ly5uLioR48e9n0PPfSQFi9erN9//92+b8mSJZKkJ5980uH5gwcPdnhsjNF//vMfde3aVcYYh2OLi4tTVlZWqeesUOEq5smTJy/Zx9/fX+vXr9ehQ4dKPU5CQoLDv/vluLm56e9//7v9sYeHh/7+978rMzNTqamppa7hrxw+fFibN29W3759FRAQYN/fvHlz3X777Vq0aFGR51zsPDp27Jiys7PLrU4AF8dlCQDKTVJSkho0aCA3NzcFBwerYcOG9m/DS9LChQv18ssva/PmzcrNzbXvL+2dD/bs2SPpf9f2/pmvr6/DYy8vL/s1tYWuuuoqhwBaGh999JHatm2rY8eO6dixY5Kk66+/Xnl5eZo3b5798orffvtNLi4uqlu3rsPzr732WofHR44c0YkTJ/Tee+/pvffeu+iYmZmZV1RzTk6OJKlWrVqX7DNx4kQlJCQoPDxcrVu3VpcuXfTII4+oXr16xR7nz8d6OWFhYapZs6bDvgYNGki6cJ1s+/bti/1aJfHbb79Jkho2bFikrXHjxvr666916tQph9oiIiIc+l111VWSLnxo+/N5B6B8EW4BlJu2bdva75bwZ99++63uvvtu3XLLLZo6dapCQ0Pl7u6u5ORkzZkzp1TjFd5LdtasWQoJCSnS/udbWpXHnRb27NmjDRs2SJKuu+66Iu2zZ8+2h9viKjyu3r17KyEh4aJ9inMd8OUU3nLrz8H6jx544AHdfPPNmj9/vpYuXarXX39dr732mj777DN17ty5WOMUd9W2uC71QajwS4EV5VLnkuFum0CFI9wCcIr//Oc/8vLy0tdffy1PT0/7/uTk5CJ9i7uSW/hFszp16pTZbbdKuoo8e/Zsubu7a9asWUUCz3fffae3335baWlpioiIUGRkpAoKCrRv3z6HILx3716H5wUFBalWrVrKz88vl9uJ5eTkaP78+QoPD1fjxo0v2zc0NFRPPvmknnzySWVmZqpVq1YaP368PdyW5f2GDx06VGSF9Oeff5Yk+xe6CldIT5w44fDcwtXXPypubZGRkZKk3bt3F2nbtWuXateuXWRFGUDlwTW3AJzC1dVVNpvNYYVt//79F/0lspo1axYJLxcTFxcnX19fvfLKKzp37lyR9iNHjpS4zsIfmyjO+NKFcHvzzTfrwQcf1H333eewjRgxQpL08ccf2+uVpKlTpzq8xjvvvOPw2NXVVT169NB//vOfi/6oQWmOq9CZM2fUp08fHT9+XM8999xlV0KzsrIc9tWpU0dhYWEOl5TUrFmzSL/SOn/+vN59913747y8PL377rsKCgpS69atJf3vA80333zjUOvFLt8obm2hoaFq2bKlPvzwQ4d/923btmnp0qXq0qVLaQ8JQAVg5RaAU8THx2vSpEm688479fDDDyszM1NJSUm69tpr9dNPPzn0bd26tVJSUjRp0iSFhYWpbt26ateuXZHX9PX11bRp09SnTx+1atVKPXv2VFBQkNLS0vTVV1/pxhtv1L/+9a8S1ent7a3o6Gh98sknatCggQICAtS0aVM1bdq0SN/169dr7969GjRo0EVf6+qrr1arVq00e/ZsjRw5Uq1bt1aPHj00ZcoUHTt2zH4rsMLVyT8GzVdffVUrV65Uu3bt1L9/f0VHR+v48ePatGmTUlJSdPz48b88loMHD+qjjz6SdGG1dseOHfZfKHvqqaccvrz1ZydPntQ111yj++67Ty1atJCPj49SUlK0YcMGvfnmm/Z+rVu31ieffKLhw4frhhtukI+Pj7p27fqXtV1MWFiYXnvtNe3fv18NGjTQJ598os2bN+u9996Tu7u7JKlJkyZq3769Ro0apePHjysgIEBz587V+fPni7xeSWp7/fXX1blzZ8XExKhfv372W4H5+fmV+JfqAFQwJ9+tAYAFFd6eacOGDZftN2PGDHPdddcZT09P06hRI5OcnGy/tdIf7dq1y9xyyy3G29vbSLLfFuxyt4GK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8+bN7TcBj4mJ0eLFi+3t1X1+/uzVV1+VzWbT0KFD7fuq8xyNGTNGNpvNYWvUqJG9vTrPTaGDBw+qd+/eCgwMlLe3t5o1a6aNGzfa26vze7QkRUVFFTmHbDabEhMTJXEO5efn64UXXlDdunXl7e2t+vXr66WXXtIf71XglHPosj/OixKbO3eu8fDwMB988IHZvn276d+/v/H39zcZGRnOLs0pFi1aZJ577jnz2WefGUlm/vz5Du2vvvqq8fPzMwsWLDBbtmwxd999t6lbt645c+aMcwquQHFxcSY5Odls27bNbN682XTp0sVERESYnJwce58BAwaY8PBws3z5crNx40bTvn1706FDBydWXbG++OIL89VXX5mff/7Z7N692/zzn/807u7uZtu2bcYY5uePfvjhBxMVFWWaN29uhgwZYt9fnedo9OjRpkmTJubw4cP27ciRI/b26jw3xhhz/PhxExkZafr27WvWr19vfv31V/P111+bvXv32vtU5/doY4zJzMx0OH+WLVtmJJmVK1caYziHxo8fbwIDA83ChQvNvn37zLx584yPj49566237H2ccQ4RbstY27ZtTWJiov1xfn6+CQsLMxMmTHBiVZXDn8NtQUGBCQkJMa+//rp934kTJ4ynp6f5+OOPnVChc2VmZhpJZvXq1caYC3Ph7u5u5s2bZ++zc+dOI8msXbvWWWU63VVXXWX+7//+j/n5g5MnT5rrrrvOLFu2zPztb3+zh9vqPkejR482LVq0uGhbdZ8bY4wZOXKkuemmmy7Zznt0UUOGDDH169c3BQUFnEPGmPj4ePPYY4857Ovevbvp1auXMcZ55xCXJZShvLw8paamKjY21r7PxcVFsbGxWrt2rRMrq5z27dun9PR0h/ny8/NTu3btquV8ZWVlSZICAgIkSampqTp37pzD/DRq1EgRERHVcn7y8/M1d+5cnTp1SjExMczPHyQmJio+Pt5hLiTOIUnas2ePwsLCVK9ePfXq1UtpaWmSmBtJ+uKLL9SmTRvdf//9qlOnjq6//nq9//779nbeox3l5eXpo48+0mOPPSabzcY5JKlDhw5avny5fv75Z0nSli1b9N1336lz586SnHcOWeIXyiqLo0ePKj8/v8gvowUHB2vXrl1OqqrySk9Pl6SLzldhW3VRUFCgoUOH6sYbb1TTpk0lXZgfDw8P+fv7O/StbvOzdetWxcTE6OzZs/Lx8dH8+fMVHR2tzZs3Mz+S5s6dq02bNmnDhg1F2qr7OdSuXTvNnDlTDRs21OHDhzV27FjdfPPN2rZtW7WfG0n69ddfNW3aNA0fPlz//Oc/tWHDBv3jH/+Qh4eHEhISeI/+kwULFujEiRPq27evJP73JUnPPvussrOz1ahRI7m6uio/P1/jx49Xr169JDnv/+cJt0AlkJiYqG3btum7775zdimVTsOGDbV582ZlZWXp3//+txISErR69Wpnl1UpHDhwQEOGDNGyZcvk5eXl7HIqncLVI0lq3ry52rVrp8jISH366afy9vZ2YmWVQ0FBgdq0aaNXXnlFknT99ddr27Ztmj59uhISEpxcXeUzY8YMde7cWWFhYc4updL49NNPNXv2bM2ZM0dNmjTR5s2bNXToUIWFhTn1HOKyhDJUu3Ztubq6FvmmZEZGhkJCQpxUVeVVOCfVfb4GDRqkhQsXauXKlbrmmmvs+0NCQpSXl6cTJ0449K9u8+Ph4aFrr71WrVu31oQJE9SiRQu99dZbzI8u/Gk9MzNTrVq1kpubm9zc3LR69Wq9/fbbcnNzU3BwcLWfoz/y9/dXgwYNtHfvXs4fSaGhoYqOjnbY17hxY/ulG7xH/89vv/2mlJQUPf744/Z9nEPSiBEj9Oyzz6pnz55q1qyZ+vTpo2HDhmnChAmSnHcOEW7LkIeHh1q3bq3ly5fb9xUUFGj58uWKiYlxYmWVU926dRUSEuIwX9nZ2Vq/fn21mC9jjAYNGqT58+drxYoVqlu3rkN769at5e7u7jA/u3fvVlpaWrWYn0spKChQbm4u8yOpU6dO2rp1qzZv3mzf2rRpo169etn/u7rP0R/l5OTol19+UWhoKOePpBtvvLHI7Qd//vlnRUZGSuI9+o+Sk5NVp04dxcfH2/dxDkmnT5+Wi4tjlHR1dVVBQYEkJ55D5fZVtWpq7ty5xtPT08ycOdPs2LHDPPHEE8bf39+kp6c7uzSnOHnypPnxxx/Njz/+aCSZSZMmmR9//NH89ttvxpgLtwjx9/c3n3/+ufnpp5/MPffcU21uMzNw4EDj5+dnVq1a5XCrmdOnT9v7DBgwwERERJgVK1aYjRs3mpiYGBMTE+PEqivWs88+a1avXm327dtnfvrpJ/Pss88am81mli5daoxhfi7mj3dLMKZ6z9FTTz1lVq1aZfbt22e+//57Exsba2rXrm0yMzONMdV7boy5cPs4Nzc3M378eLNnzx4ze/ZsU6NGDfPRRx/Z+1Tn9+hC+fn5JiIiwowcObJIW3U/hxISEszVV19tvxXYZ599ZmrXrm2eeeYZex9nnEOE23LwzjvvmIiICOPh4WHatm1r1q1b5+ySnGblypVGUpEtISHBGHPhNiEvvPCCCQ4ONp6enqZTp05m9+7dzi26glxsXiSZ5ORke58zZ86YJ5980lx11VWmRo0aplu3bubw4cPOK7qCPfbYYyYyMtJ4eHiYoKAg06lTJ3uwNYb5uZg/h9vqPEcPPvigCQ0NNR4eHubqq682Dz74oMM9XKvz3BT68ssvTdOmTY2np6dp1KiRee+99xzaq/N7dKGvv/7aSLrocVf3cyg7O9sMGTLEREREGC8vL1OvXj3z3HPPmdzcXHsfZ5xDNmP+8DMSAAAAQBXGNbcAAACwDMItAAAALINwCwAAAMsg3AIAAMAyCLcAAACwDMItAAAALINwCwAAAMsg3AIAAMAyCLcAUAlFRUVpypQpzi4DAKocwi0AXIG+ffvKZrPJZrPJw8ND1157rcaNG6fz588X6/kzZ86Uv79/kf0bNmzQE088Uaa13nrrrRo6dGix+3/88cdydXVVYmJimdYBAOWJcAsAV+jOO+/U4cOHtWfPHj311FMaM2aMXn/99St6zaCgINWoUaOMKiydGTNm6JlnntHHH3+ss2fPOrUWACguwi0AXCFPT0+FhIQoMjJSAwcOVGxsrL744gtJ0qRJk9SsWTPVrFlT4eHhevLJJ5WTkyNJWrVqlR599FFlZWXZV3/HjBkjqehlCSdOnNDjjz+uoKAg+fr6qmPHjtqyZYu9fcyYMWrZsqVmzZqlqKgo+fn5qWfPnjp58qSkCyvMq1ev1ltvvWUfa//+/Zc8pn379mnNmjV69tln1aBBA3322WdF+rz//vsKDw9XjRo11K1bN02aNKnIKvTnn3+uVq1aycvLS/Xq1dPYsWOLvaoNAKVBuAWAMubt7a28vDxJkouLi95++21t375dH374oVasWKFnnnlGktShQwdNmTJFvr6+Onz4sA4fPqynn376oq95//33KzMzU4sXL1ZqaqpatWqlTp066fjx4/Y+v/zyixYsWKCFCxdq4cKFWr16tV599VVJ0ltvvaWYmBj179/fPlZ4ePgljyE5OVnx8fHy8/NT7969NWPGDIf277//XgMGDNCQIUO0efNm3X777Ro/frxDn2+//VaPPPKIhgwZoh07dujdd9/VzJkzi/QDgDJlAACllpCQYO655x5jjDEFBQVm2bJlxtPT0zz99NMX7T9v3jwTGBhof5ycnGz8/PyK9IuMjDSTJ082xhjz7bffGl9fX3P27FmHPvXr1zfvvvuuMcaY0aNHmxo1apjs7Gx7+4gRI0y7du3sj//2t7+ZIUOG/OUx5efnm/DwcLNgwQJjjDFHjhwxHh4e5tdff7X3efDBB018fLzD83r16uVwLJ06dTKvvPKKQ59Zs2aZ0NDQv6wBAErLzdnhGgCquoULF8rHx0fnzp1TQUGBHn74YfvlBSkpKZowYYJ27dql7OxsnT9/XmfPntXp06eLfU3tli1blJOTo8DAQIf9Z86c0S+//GJ/HBUVpVq1atkfh4aGKjMzs8THs2zZMp06dUpdunSRJNWuXVu33367PvjgA7300kuSpN27d6tbt24Oz2vbtq0WLlzoUPf333/vsFKbn59f4uMHgJIg3ALAFbrttts0bdo0eXh4KCwsTG5uF95a9+/fr7vuuksDBw7U+PHjFRAQoO+++079+vVTXl5escNdTk6OQkNDtWrVqiJtf7zG1d3d3aHNZrOpoKCgxMczY8YMHT9+XN7e3vZ9BQUF+umnnzR27Fi5uBTviracnByNHTtW3bt3L9Lm5eVV4roAoDgItwBwhWrWrKlrr722yP7U1FQVFBTozTfftAfCTz/91KGPh4eH8vPzL/v6rVq1Unp6utzc3BQVFVXqOosz1rFjx/T5559r7ty5atKkiX1/fn6+brrpJi1dulR33nmnGjZsqA0bNjg898+PW7Vqpd27d190bgCgvBBuAaCcXHvttTp37pzeeecdde3aVd9//72mT5/u0CcqKko5OTlavny5WrRooRo1ahRZ0Y2NjVVMTIzuvfdeTZw4UQ0aNNChQ4f01VdfqVu3bmrTpk2x6omKitL69eu1f/9++fj4KCAgoMgq7KxZsxQYGKgHHnhANpvNoa1Lly6aMWOG7rzzTg0ePFi33HKLJk2apK5du2rFihVavHixw3NefPFF3XXXXYqIiNB9990nFxcXbdmyRdu2bdPLL79ckqkEgGLjbgkAUE5atGihSZMm6bXXXlPTpk01e/ZsTZgwwaFPhw4dNGDAAD344IMKCgrSxIkTi7yOzWbTokWLdMstt+jRRx9VgwYN1LNnT/32228KDg4udj1PP/20XF1dFR0draCgIKWlpRXp88EHH6hbt25Fgq0k9ejRQ1988YWOHj2qG2+8UdOnT9ekSZPUokULLVmyRMOGDXO43CAuLk4LFy7U0qVLdcMNN6h9+/aaPHmyIiMji10zAJSUzRhjnF0EAKDq69+/v3bt2qVvv/3W2aUAqMa4LAEAUCpvvPGGbr/9dtWsWVOLFy/Whx9+qKlTpzq7LADVHCu3AIBSeeCBB7Rq1SqdPHlS9erV0+DBgzVgwABnlwWgmiPcAgAAwDL4QhkAAAAsg3ALAAAAyyDcAgAAwDIItwAAALAMwi0AAAAsg3ALAAAAyyDcAgAAwDIItwAAALCM/w8HsVjZdYHUmwAAAABJRU5ErkJggg==\n",
+      "text/plain": [
+       "<Figure size 800x500 with 1 Axes>"
+      ]
+     },
+     "metadata": {},
+     "output_type": "display_data"
+    }
+   ],
+   "source": [
+    "plt.figure(figsize=(8,5))\n",
+    "\n",
+    "sns.histplot(\n",
+    "    df['Patient Age'],\n",
+    "    bins=20\n",
+    ")\n",
+    "\n",
+    "plt.title('Patient Age Distribution')\n",
+    "\n",
+    "plt.show()"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "57a0ad7f",
+   "metadata": {
+    "papermill": {
+     "duration": 0.006421,
+     "end_time": "2026-07-09T02:14:26.110361+00:00",
+     "exception": false,
+     "start_time": "2026-07-09T02:14:26.103940+00:00",
+     "status": "completed"
+    },
+    "tags": []
+   },
+   "source": [
+    "### Waiting Time Distribution\n",
+    "\n",
+    "Objective:\n",
+    "\n",
+    "Understand waiting time patterns and variability."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 20,
+   "id": "abf843e4",
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2026-07-09T02:14:26.125650Z",
+     "iopub.status.busy": "2026-07-09T02:14:26.125264Z",
+     "iopub.status.idle": "2026-07-09T02:14:26.266118Z",
+     "shell.execute_reply": "2026-07-09T02:14:26.264890Z"
+    },
+    "papermill": {
+     "duration": 0.151622,
+     "end_time": "2026-07-09T02:14:26.268382+00:00",
+     "exception": false,
+     "start_time": "2026-07-09T02:14:26.116760+00:00",
+     "status": "completed"
+    },
+    "tags": []
+   },
+   "outputs": [
+    {
+     "data": {
+      "image/png": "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5s2bKz09XZKUnp6uzp07KywszOwTGxur/Px87d69u9wxCwsLlZ+f77QBAACg/nNpuI2OjlZycrI+++wzLViwQPv371e/fv104sQJZWVlycvLS0FBQU7PCQsLU1ZWliQpKyvLKdiW7C/ZV57Zs2crMDDQ3Jo1a1a9JwYAAACXcOm0hKFDh5p/7tKli6KjoxUREaH33ntPvr6+NTbu1KlTNXnyZPNxfn4+ARcAAMACXD4t4XxBQUFq27atvv/+e4WHh6uoqEi5ublOfbKzs805uuHh4aVWTyh5XNY83hLe3t6y2+1OGwAAAOq/OhVuT548qR9++EGNGzdWVFSUPD09lZKSYu7fu3evMjMz5XA4JEkOh0M7d+5UTk6O2Wf16tWy2+2KjIys9foBAADgWi6dlvDII4/opptuUkREhA4fPqzp06fL3d1dt912mwIDAzVu3DhNnjxZwcHBstvtmjhxohwOh3r16iVJGjx4sCIjI3XnnXdqzpw5ysrK0rRp05SQkCBvb29XnhoAAABcwKXh9r///a9uu+02/fzzzwoNDVXfvn21efNmhYaGSpJefPFFubm5KS4uToWFhYqNjdX8+fPN57u7u2vFihUaP368HA6H/P39FR8fr1mzZrnqlAAAAOBCLg23S5cuveh+Hx8fJSYmKjExsdw+ERER+uSTT6q7NAAAANRDdWrOLQAAAHA5CLcAAACwDMItAAAALINwCwAAAMsg3AIAAMAyCLcAAACwDMItAAAALINwCwAAAMsg3AIAAMAyCLcAAACwDMItAAAALINwCwAAAMsg3AIAAMAyCLcAAACwDMItAAAALINwCwAAAMsg3AIAAMAyCLcAAACwDMItAAAALINwCwAAAMsg3AIAAMAyCLcAAACwDMItAAAALINwCwAAAMsg3AIAAMAyCLcAAACwDMItAAAALINwCwAAAMsg3AIAAMAyCLcAAACwDMItAAAALINwCwAAAMsg3AIAAMAyCLcAAACwDMItAAAALINwCwAAAMsg3AIAAMAyCLcAAACwDMItAAAALINwCwAAAMsg3AIAAMAyCLcAAACwDMItAAAALINwCwAAAMsg3AIAAMAyCLcAAACwDMItAAAALINwCwAAAMsg3AIAAMAyCLcAAACwDMItAAAALINwCwAAAMsg3AIAAMAyCLcAAACwjDoTbp999lnZbDZNmjTJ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Hj3k4eEhDw8PpaWlad68efLw8FBYWBjXsJ4JCgpS27Zt9f333/M7WE80btxYkZGRTm0dOnQwp5fUxTxDuHWRli1bKjw8XCkpKWZbfn6+tmzZIofD4cLKUMIwDE2YMEEffPCB1q5dq5YtWzrtj4qKkqenp9M13Lt3rzIzM7mGdVhxcbEKCwu5fvXAoEGDtHPnTu3YscPcevbsqTFjxph/5hrWLydPntQPP/ygxo0b8ztYT/Tp06fUMpjfffedIiIiJNXRPOOSj7FdIU6cOGF8+eWXxpdffmlIMubOnWt8+eWXxsGDBw3DMIxnn33WCAoKMj788EPj66+/NoYPH260bNnS+PXXX11cOQzDMMaPH28EBgYaqampxpEjR8zt9OnTZp8HHnjAaN68ubF27Vpj27ZthsPhMBwOhwurxvn+8pe/GGlpacb+/fuNr7/+2vjLX/5i2Gw2Y9WqVYZhcP3qo/NXSzAMrmFd9+c//9lITU019u/fb2zcuNGIiYkxrrrqKiMnJ8cwDK5fffDFF18YHh4extNPP23s27fPePvttw0/Pz/jrbfeMvvUtTxDuK1B69atMySV2uLj4w3D+G35jMcff9wICwszvL29jUGDBhl79+51bdEwlXXtJBlJSUlmn19//dX405/+ZDRs2NDw8/MzbrnlFuPIkSOuKxpO7r77biMiIsLw8vIyQkNDjUGDBpnB1jC4fvXRheGWa1i3jRo1ymjcuLHh5eVlXH311caoUaOM77//3tzP9asfPv74Y6NTp06Gt7e30b59e+Pvf/+70/66lmdshmEYrrlnDAAAAFQv5twCAADAMgi3AAAAsAzCLQAAACyDcAsAAADLINwCAADAMgi3AAAAsAzCLQAAACyDcAsAAADLINwCQDVq0aKFXnrpJVeXUW2Sk5MVFBRUpefOmDFD3bp1q9Z6AOBSCLcArkhjx46VzWaTzWaTl5eXWrdurVmzZuns2bMVen55oW/r1q267777qrXWG264QZMmTbpon7/85S9q3769U9u3334rm82msWPHOrUnJyfL29tbv/766yXHHjVqlL777jvzcXmB1Wazafny5U5tjzzyiFJSUi45BgBUJ8ItgCvWkCFDdOTIEe3bt09//vOfNWPGDD333HOXdczQ0FD5+flVU4UVN2DAAO3du1dZWVlm27p169SsWTOlpqY69V23bp169eolX1/fSx7X19dXjRo1qlJNAQEBCgkJqdJzAaCqCLcArlje3t4KDw9XRESExo8fr5iYGH300UeSpLlz56pz587y9/dXs2bN9Kc//UknT56UJKWmpuquu+5SXl6eefd3xowZkkpPS8jNzdU999yj0NBQ2e12DRw4UF999ZW5v+RO6OLFi9WiRQsFBgZq9OjROnHihKTf7jCnpaXp5ZdfNsc6cOBAqXPp27evPD09nYJsamqqEhIS9Msvvzg9JzU1VQMGDLjkeUrOd6iTk5M1c+ZMffXVV2YtycnJatGihSTplltukc1mMx9feJd37NixGjFihJ555hmFhYUpKCjIvFs+ZcoUBQcHq2nTpkpKSnI6t0OHDukPf/iDgoKCFBwcrOHDh5f5GgCARLgFAJOvr6+KiookSW5ubpo3b552796tN998U2vXrtWjjz4qSerdu7deeukl2e12HTlyREeOHNEjjzxS5jFvvfVW5eTk6NNPP1VGRoZ69OihQYMG6ZdffjH7/PDDD1q+fLlWrFihFStWKC0tTc8++6wk6eWXX5bD4dC9995rjtWsWbNS4/j7++vaa6/VunXrzLbU1FQNGjRIffr0Mdt//PFHZWZmmuH2Yud5oVGjRunPf/6zOnbsaNYyatQobd26VZKUlJSkI0eOmI/LsnbtWh0+fFjr16/X3LlzNX36dN14441q2LChtmzZogceeED333+//vvf/0qSzpw5o9jYWDVo0ECff/65Nm7cqICAAA0ZMsS8VgBwPsItgCueYRhas2aNVq5cqYEDB0qSJk2apAEDBqhFixYaOHCgnnrqKb333nuSJC8vLwUGBspmsyk8PFzh4eEKCAgoddwNGzboiy++0LJly9SzZ0+1adNGzz//vIKCgvT++++b/YqLi5WcnKxOnTqpX79+uvPOO825qoGBgfLy8pKfn585lru7e5nnMWDAAPPO7Z49e1RQUKDu3bvr+uuvN9tTU1Pl4+OjXr16XfI8L+Tr66uAgAB5eHiYtfj6+io0NFSSFBQUpPDwcPNxWYKDgzVv3jy1a9dOd999t9q1a6fTp0/rr3/9q9q0aaOpU6fKy8tLGzZskCS9++67Ki4u1uuvv67OnTurQ4cOSkpKUmZmZqnpFgAgSR6uLgAAXGXFihUKCAjQmTNnVFxcrNtvv92cXrBmzRrNnj1b3377rfLz83X27FkVFBTo9OnTFZ5T+9VXX+nkyZOl5p3++uuv+uGHH8zHLVq0UIMGDczHjRs3Vk5OTqXP54YbbtDTTz+tI0eOKDU1VX379pW7u7v69++vhQsXSvot3Pbu3Vve3t7Vdp6V0bFjR7m5/d99lbCwMHXq1Ml87O7urpCQEPP8v/rqK33//fdOr48kFRQUOL2GAFCCcAvgijVgwAAtWLBAXl5eatKkiTw8fvsr8cCBA7rxxhs1fvx4Pf300woODtaGDRs0btw4FRUVVTj0nTx5Uo0bNy7zDuP5Ky14eno67bPZbCouLq70+fTp00deXl5at26d1q1bp/79+0uSrr32Wh07dkw//vijUlNTdf/991freVZGWed6sfM/efKkoqKi9Pbbb5c61sXuEAO4chFuAVyx/P391bp161LtGRkZKi4u1gsvvGDeZbzwrXovLy+dO3fuosfv0aOHsrKy5OHhYX7IqioqMpb027SB6OhopaamKi0tTVOmTJH0W6Ds1auXFi1apEOHDpnzbStynhWtxdPTs0I1VlaPHj307rvvqlGjRrLb7dV+fADWw5xbALhA69atdebMGb3yyiv68ccftXjxYvNt/RItWrTQyZMnlZKSomPHjun06dOljhMTEyOHw6ERI0Zo1apVOnDggDZt2qT//d//1bZt2ypcT4sWLbRlyxYdOHBAx44du+hd3QEDBmjp0qUqKChQjx49zPb+/fvrlVdeMT94VtHzLKuW/fv3a8eOHTp27JgKCwvN9pSUFGVlZen48eMVPrdLGTNmjK666ioNHz5cn3/+ufbv36/U1FQ9+OCD5ofOAOB8hFsAuEDXrl01d+5c/e1vf1OnTp309ttva/bs2U59evfurQceeECjRo1SaGio5syZU+o4NptNn3zyia6//nrdddddatu2rUaPHq2DBw8qLCyswvU88sgjcnd3V2RkpEJDQ5WZmVlu3wEDBujEiRPq06ePOc1C+i3cnjhxwlwyrKLneaG4uDgNGTJEAwYMUGhoqN555x1J0gsvvKDVq1erWbNm6t69e4XP7VL8/Py0fv16NW/eXCNHjlSHDh00btw4FRQUcCcXQJlshmEYri4CAAAAqA7cuQUAAIBlEG4BAABgGYRbAAAAWAbhFgAAAJZBuAUAAIBlEG4BAABgGYRbAAAAWAbhFgAAAJZBuAUAAIBlEG4BAABgGYRbAAAAWMb/Axt87Od/hTimAAAAAElFTkSuQmCC\n",
+      "text/plain": [
+       "<Figure size 800x500 with 1 Axes>"
+      ]
+     },
+     "metadata": {},
+     "output_type": "display_data"
+    }
+   ],
+   "source": [
+    "df['Patient Waittime'].describe()\n",
+    "\n",
+    "plt.figure(figsize=(8,5))\n",
+    "\n",
+    "sns.histplot(\n",
+    "    df['Patient Waittime'],\n",
+    "    bins=20\n",
+    ")\n",
+    "\n",
+    "plt.title('Patient Wait Time Distribution')\n",
+    "\n",
+    "plt.show()"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "0f7d18a2",
+   "metadata": {
+    "papermill": {
+     "duration": 0.008194,
+     "end_time": "2026-07-09T02:14:26.283883+00:00",
+     "exception": false,
+     "start_time": "2026-07-09T02:14:26.275689+00:00",
+     "status": "completed"
+    },
+    "tags": []
+   },
+   "source": [
+    "### Gender Distribution\n",
+    "\n",
+    "Objective:\n",
+    "\n",
+    "Understand gender composition."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 21,
+   "id": "b123e4c3",
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2026-07-09T02:14:26.298824Z",
+     "iopub.status.busy": "2026-07-09T02:14:26.298503Z",
+     "iopub.status.idle": "2026-07-09T02:14:26.465281Z",
+     "shell.execute_reply": "2026-07-09T02:14:26.464119Z"
+    },
+    "papermill": {
+     "duration": 0.177032,
+     "end_time": "2026-07-09T02:14:26.467432+00:00",
+     "exception": false,
+     "start_time": "2026-07-09T02:14:26.290400+00:00",
+     "status": "completed"
+    },
+    "tags": []
+   },
+   "outputs": [
+    {
+     "data": {
+      "text/plain": [
+       "<Axes: xlabel='Patient Gender'>"
+      ]
+     },
+     "execution_count": 21,
+     "metadata": {},
+     "output_type": "execute_result"
+    },
+    {
+     "data": {
+      "image/png": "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\n",
+      "text/plain": [
+       "<Figure size 640x480 with 1 Axes>"
+      ]
+     },
+     "metadata": {},
+     "output_type": "display_data"
+    }
+   ],
+   "source": [
+    "df['Patient Gender']\\\n",
+    ".value_counts()\\\n",
+    ".plot(kind='bar')"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "1fc34fc4",
+   "metadata": {
+    "papermill": {
+     "duration": 0.00612,
+     "end_time": "2026-07-09T02:14:26.481033+00:00",
+     "exception": false,
+     "start_time": "2026-07-09T02:14:26.474913+00:00",
+     "status": "completed"
+    },
+    "tags": []
+   },
+   "source": [
+    "Insight : The gender distribution in this data is balanced."
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "b5c3c097",
+   "metadata": {
+    "papermill": {
+     "duration": 0.006213,
+     "end_time": "2026-07-09T02:14:26.493249+00:00",
+     "exception": false,
+     "start_time": "2026-07-09T02:14:26.487036+00:00",
+     "status": "completed"
+    },
+    "tags": []
+   },
+   "source": [
+    "### Race Distribution\n",
+    "\n",
+    "Objective:\n",
+    "\n",
+    "Analyze patient demographic diversity."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 22,
+   "id": "30ee6953",
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2026-07-09T02:14:26.507924Z",
+     "iopub.status.busy": "2026-07-09T02:14:26.507569Z",
+     "iopub.status.idle": "2026-07-09T02:14:26.628203Z",
+     "shell.execute_reply": "2026-07-09T02:14:26.626336Z"
+    },
+    "papermill": {
+     "duration": 0.130792,
+     "end_time": "2026-07-09T02:14:26.630479+00:00",
+     "exception": false,
+     "start_time": "2026-07-09T02:14:26.499687+00:00",
+     "status": "completed"
+    },
+    "tags": []
+   },
+   "outputs": [
+    {
+     "data": {
+      "text/plain": [
+       "<Axes: xlabel='Patient Race'>"
+      ]
+     },
+     "execution_count": 22,
+     "metadata": {},
+     "output_type": "execute_result"
+    },
+    {
+     "data": {
+      "image/png": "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5uYYPXo03Nzc0Lx5cwBA+/bt4ejoiH79+mHBggVITk7G9OnT4efnB0NDQwDA8OHD8fPPP2Py5MkYPHgwDh8+jK1bt+Kvv7TnbiAiIiIS563OwKxYsQJPnz5F69atYWNjo35s2bJFfcyiRYvw2WefoVu3bnB3d4e1tTV27Nih3q+np4e9e/dCT08Pbm5u6Nu3L/r37485c+aoj6lZsyb++usvhISEoEGDBvjpp5+watUqeHp6voeXTERERHL3r+aB0WacB4aIiEh+ivv7+51voybSpmIHsNwREekSLuZIREREssMCQ0RERLLDAkNERESywwJDREREssMCQ0RERLLDAkNERESywwJDREREssMCQ0RERLLDAkNERESywwJDREREssMCQ0RERLLDAkNERESywwJDREREssMCQ0RERLLDAkNERESywwJDREREssMCQ0RERLLDAkNERESywwJDREREssMCQ0RERLLDAkNERESywwJDREREssMCQ0RERLLDAkNERESywwJDREREssMCQ0RERLLDAkNERESywwJDREREssMCQ0RERLLDAkNERESywwJDREREssMCQ0RERLLDAkNERESywwJDREREssMCQ0RERLLDAkNERESywwJDREREssMCQ0RERLLDAkNERESywwJDREREssMCQ0RERLLDAkNERESywwJDREREssMCQ0RERLLDAkNERESywwJDREREssMCQ0RERLLDAkNERESywwJDREREssMCQ0RERLLDAkNERESywwJDREREssMCQ0RERLJTRnQAog9Rjal/iY6gIeF7b9ERiIjeK56BISIiItlhgSEiIiLZYYEhIiIi2XnrAhMREQEfHx/Y2tpCoVBg165dGvsHDhwIhUKh8fDy8tI4JjU1Fb6+vjA3N0e5cuUwZMgQpKenaxwTFxeH//znPzAyMoKdnR0WLFjw9q+OiIiIPkhvXWAyMjLQoEEDLF++vMhjvLy8kJSUpH5s2rRJY7+vry8uXLiAkJAQ7N27FxERERg2bJh6f1paGtq3b4/q1asjOjoaP/zwA2bPno1ff/31beMSERHRB+it70Lq0KEDOnTo8NpjDA0NYW1tXei+S5cu4cCBAzh9+jSaNGkCAFi2bBk6duyIH3/8Eba2ttiwYQNycnKwevVqGBgYwMnJCTExMVi4cKFG0SEiIiLdVCJjYI4cOQJLS0vUqVMHI0aMwKNHj9T7oqKiUK5cOXV5AQAPDw8olUqcPHlSfYy7uzsMDAzUx3h6euLKlSt4/PhxoV8zOzsbaWlpGg8iIiL6ML33AuPl5YV169YhNDQU8+fPR3h4ODp06ID8/HwAQHJyMiwtLTU+pkyZMqhQoQKSk5PVx1hZWWkc8/L5y2P+ad68ebCwsFA/7Ozs3vdLIyIiIi3x3iey69Wrl/rfzs7OcHFxQa1atXDkyBG0a9fufX85tWnTpsHf31/9PC0tjSWGiIjoA1Xit1Hb29ujUqVKuH79OgDA2toa9+/f1zgmLy8Pqamp6nEz1tbWSElJ0Tjm5fOixtYYGhrC3Nxc40FEREQfphIvMHfu3MGjR49gY2MDAHBzc8OTJ08QHR2tPubw4cNQqVRo1qyZ+piIiAjk5uaqjwkJCUGdOnVQvnz5ko5MREREWu6tC0x6ejpiYmIQExMDALh58yZiYmKQmJiI9PR0TJo0CSdOnEBCQgJCQ0PRuXNnODg4wNPTEwBQr149eHl5YejQoTh16hSOHTuGUaNGoVevXrC1tQUA9OnTBwYGBhgyZAguXLiALVu2YMmSJRqXiIiIiEh3vXWBOXPmDBo1aoRGjRoBAPz9/dGoUSPMnDkTenp6iIuLQ6dOnfDRRx9hyJAhaNy4MY4ePQpDQ0P159iwYQPq1q2Ldu3aoWPHjvjkk0805nixsLBAcHAwbt68icaNG2PChAmYOXMmb6EmIiIiAO8wiLd169aQJKnI/QcPHnzj56hQoQI2btz42mNcXFxw9OjRt41HREREOoBrIREREZHssMAQERGR7LDAEBERkeywwBAREZHssMAQERGR7LDAEBERkeywwBAREZHssMAQERGR7LDAEBERkeywwBAREZHssMAQERGR7LDAEBERkeywwBAREZHssMAQERGR7LDAEBERkeywwBAREZHssMAQERGR7LDAEBERkeywwBAREZHssMAQERGR7LDAEBERkeywwBAREZHssMAQERGR7LDAEBERkeywwBAREZHssMAQERGR7LDAEBERkeywwBAREZHssMAQERGR7LDAEBERkeywwBAREZHssMAQERGR7LDAEBERkeywwBAREZHssMAQERGR7LDAEBERkeywwBAREZHssMAQERGR7LDAEBERkeywwBAREZHssMAQERGR7LDAEBERkeywwBAREZHssMAQERGR7LDAEBERkeywwBAREZHssMAQERGR7LDAEBERkeywwBAREZHssMAQERGR7LDAEBERkeywwBAREZHssMAQERGR7JQRHYCIdEuNqX+JjqAh4Xtv0RGI6B3wDAwRERHJDgsMERERyQ4LDBEREcnOW4+BiYiIwA8//IDo6GgkJSVh586d6NKli3q/JEmYNWsWfvvtNzx58gQtW7bEihUrULt2bfUxqampGD16NPbs2QOlUolu3bphyZIlKFu2rPqYuLg4+Pn54fTp06hcuTJGjx6NyZMn/7tXS0SkxbRpfBDHBpG2e+szMBkZGWjQoAGWL19e6P4FCxZg6dKlWLlyJU6ePAlTU1N4enoiKytLfYyvry8uXLiAkJAQ7N27FxERERg2bJh6f1paGtq3b4/q1asjOjoaP/zwA2bPno1ff/31HV4iERERfWje+gxMhw4d0KFDh0L3SZKExYsXY/r06ejcuTMAYN26dbCyssKuXbvQq1cvXLp0CQcOHMDp06fRpEkTAMCyZcvQsWNH/Pjjj7C1tcWGDRuQk5OD1atXw8DAAE5OToiJicHChQs1ig4RERHppvc6BubmzZtITk6Gh4eHepuFhQWaNWuGqKgoAEBUVBTKlSunLi8A4OHhAaVSiZMnT6qPcXd3h4GBgfoYT09PXLlyBY8fPy70a2dnZyMtLU3jQURERB+m91pgkpOTAQBWVlYa262srNT7kpOTYWlpqbG/TJkyqFChgsYxhX2OV7/GP82bNw8WFhbqh52d3b9/QURERKSVPpi7kKZNm4anT5+qH7dv3xYdiYiIiErIey0w1tbWAICUlBSN7SkpKep91tbWuH//vsb+vLw8pKamahxT2Od49Wv8k6GhIczNzTUeRERE9GF6rwWmZs2asLa2RmhoqHpbWloaTp48CTc3NwCAm5sbnjx5gujoaPUxhw8fhkqlQrNmzdTHREREIDc3V31MSEgI6tSpg/Lly7/PyERERCRDb11g0tPTERMTg5iYGAAvBu7GxMQgMTERCoUC48aNwzfffIPdu3fj3Llz6N+/P2xtbdVzxdSrVw9eXl4YOnQoTp06hWPHjmHUqFHo1asXbG1tAQB9+vSBgYEBhgwZggsXLmDLli1YsmQJ/P3939sLJyIiIvl669uoz5w5gzZt2qifvywVAwYMQFBQECZPnoyMjAwMGzYMT548wSeffIIDBw7AyMhI/TEbNmzAqFGj0K5dO/VEdkuXLlXvt7CwQHBwMPz8/NC4cWNUqlQJM2fO5C3UREREBOAdCkzr1q0hSVKR+xUKBebMmYM5c+YUeUyFChWwcePG134dFxcXHD169G3jERERkQ74YO5CIiIiIt3BAkNERESywwJDREREssMCQ0RERLLDAkNERESywwJDREREssMCQ0RERLLDAkNERESywwJDREREssMCQ0RERLLDAkNERESywwJDREREssMCQ0RERLLDAkNERESywwJDREREssMCQ0RERLLDAkNERESywwJDREREssMCQ0RERLLDAkNERESywwJDREREssMCQ0RERLLDAkNERESywwJDREREssMCQ0RERLLDAkNERESywwJDREREssMCQ0RERLLDAkNERESywwJDREREssMCQ0RERLLDAkNERESywwJDREREssMCQ0RERLLDAkNERESywwJDREREssMCQ0RERLLDAkNERESywwJDREREssMCQ0RERLLDAkNERESywwJDREREssMCQ0RERLLDAkNERESywwJDREREssMCQ0RERLLDAkNERESywwJDREREssMCQ0RERLLDAkNERESywwJDREREssMCQ0RERLLDAkNERESywwJDREREssMCQ0RERLJTRnQAIiKiN6kx9S/REdQSvvcWHYHAMzBEREQkQywwREREJDvvvcDMnj0bCoVC41G3bl31/qysLPj5+aFixYooW7YsunXrhpSUFI3PkZiYCG9vb5iYmMDS0hKTJk1CXl7e+45KREREMlUiY2CcnJxw6NCh//9Fyvz/LzN+/Hj89ddf+OOPP2BhYYFRo0aha9euOHbsGAAgPz8f3t7esLa2xvHjx5GUlIT+/ftDX18f3333XUnEJSIiIpkpkQJTpkwZWFtbF9j+9OlTBAYGYuPGjWjbti0AYM2aNahXrx5OnDiB5s2bIzg4GBcvXsShQ4dgZWWFhg0bYu7cuZgyZQpmz54NAwODkohMREREMlIiY2CuXbsGW1tb2Nvbw9fXF4mJiQCA6Oho5ObmwsPDQ31s3bp1Ua1aNURFRQEAoqKi4OzsDCsrK/Uxnp6eSEtLw4ULF4r8mtnZ2UhLS9N4EBER0YfpvZ+BadasGYKCglCnTh0kJSUhICAA//nPf3D+/HkkJyfDwMAA5cqV0/gYKysrJCcnAwCSk5M1ysvL/S/3FWXevHkICAh4vy+GiIhIy+nqLebvvcB06NBB/W8XFxc0a9YM1atXx9atW2FsbPy+v5zatGnT4O/vr36elpYGOzu7Evt6REREJE6J30Zdrlw5fPTRR7h+/Tqsra2Rk5ODJ0+eaByTkpKiHjNjbW1d4K6kl88LG1fzkqGhIczNzTUeRERE9GEq8QKTnp6O+Ph42NjYoHHjxtDX10doaKh6/5UrV5CYmAg3NzcAgJubG86dO4f79++rjwkJCYG5uTkcHR1LOi4RERHJwHu/hDRx4kT4+PigevXquHfvHmbNmgU9PT307t0bFhYWGDJkCPz9/VGhQgWYm5tj9OjRcHNzQ/PmzQEA7du3h6OjI/r164cFCxYgOTkZ06dPh5+fHwwNDd93XCIiIpKh915g7ty5g969e+PRo0eoXLkyPvnkE5w4cQKVK1cGACxatAhKpRLdunVDdnY2PD098b///U/98Xp6eti7dy9GjBgBNzc3mJqaYsCAAZgzZ877jkpEREQy9d4LzObNm1+738jICMuXL8fy5cuLPKZ69erYt2/f+45GREREHwiuhURERESywwJDREREssMCQ0RERLLDAkNERESywwJDREREssMCQ0RERLLDAkNERESywwJDREREssMCQ0RERLLDAkNERESywwJDREREssMCQ0RERLLDAkNERESywwJDREREssMCQ0RERLLDAkNERESywwJDREREssMCQ0RERLLDAkNERESywwJDREREssMCQ0RERLLDAkNERESywwJDREREssMCQ0RERLLDAkNERESywwJDREREssMCQ0RERLLDAkNERESywwJDREREssMCQ0RERLLDAkNERESywwJDREREssMCQ0RERLLDAkNERESywwJDREREssMCQ0RERLLDAkNERESywwJDREREssMCQ0RERLLDAkNERESywwJDREREssMCQ0RERLLDAkNERESywwJDREREssMCQ0RERLLDAkNERESywwJDREREssMCQ0RERLLDAkNERESywwJDREREssMCQ0RERLLDAkNERESywwJDREREssMCQ0RERLLDAkNERESywwJDREREssMCQ0RERLKj1QVm+fLlqFGjBoyMjNCsWTOcOnVKdCQiIiLSAlpbYLZs2QJ/f3/MmjULZ8+eRYMGDeDp6Yn79++LjkZERESCaW2BWbhwIYYOHYpBgwbB0dERK1euhImJCVavXi06GhEREQlWRnSAwuTk5CA6OhrTpk1Tb1MqlfDw8EBUVFShH5OdnY3s7Gz186dPnwIA0tLS/nUeVXbmv/4c78v7eD3viza9LwDfm9fhe1M0vjeF06b3BeB78zof2nvz8nNIkvT6AyUtdPfuXQmAdPz4cY3tkyZNkpo2bVrox8yaNUsCwAcffPDBBx98fACP27dvv7YraOUZmHcxbdo0+Pv7q5+rVCqkpqaiYsWKUCgUApO9aJN2dna4ffs2zM3NhWbRNnxvisb3pmh8b4rG96ZofG8Kp23viyRJePbsGWxtbV97nFYWmEqVKkFPTw8pKSka21NSUmBtbV3oxxgaGsLQ0FBjW7ly5Uoq4jsxNzfXim8ObcT3pmh8b4rG96ZofG+KxvemcNr0vlhYWLzxGK0cxGtgYIDGjRsjNDRUvU2lUiE0NBRubm4CkxEREZE20MozMADg7++PAQMGoEmTJmjatCkWL16MjIwMDBo0SHQ0IiIiEkxrC8wXX3yBBw8eYObMmUhOTkbDhg1x4MABWFlZiY721gwNDTFr1qwCl7iI783r8L0pGt+bovG9KRrfm8LJ9X1RSNKb7lMiIiIi0i5aOQaGiIiI6HVYYIiIiEh2WGCIiIhIdlhgiIiISHZYYIiIZGzNmjXIzNSetXC0RX5+PiIiIvDkyRPRUaiEsMBQqUpJSUG/fv1ga2uLMmXKQE9PT+Ohy27fvo07d+6on586dQrjxo3Dr7/+KjAVabupU6fC2toaQ4YMwfHjx0XH0Rp6enpo3749Hj9+LDqK1oqPj8f06dPRu3dv3L9/HwCwf/9+XLhwQXCy4tHaeWA+BPHx8VizZg3i4+OxZMkSWFpaYv/+/ahWrRqcnJxExxNi4MCBSExMxIwZM2BjYyN8nSpt0qdPHwwbNgz9+vVDcnIyPv30Uzg5OWHDhg1ITk7GzJkzRUcUJj8/H0FBQQgNDcX9+/ehUqk09h8+fFhQMvHu3r2LPXv2ICgoCK1bt4a9vT0GDRqEAQMGFLn0iq6oX78+bty4gZo1a4qOonXCw8PRoUMHtGzZEhEREfj2229haWmJ2NhYBAYGYtu2baIjvhHngSkh//zmuHTpEuzt7fH999/jzJkzsvjmKAlmZmY4evQoGjZsKDqK1ilfvjxOnDiBOnXqYOnSpdiyZQuOHTuG4OBgDB8+HDdu3BAdUZhRo0YhKCgI3t7ehRbfRYsWCUqmXVJSUvD7779j7dq1uHz5Mry8vDBkyBD4+PhAqdS9E+4HDhzAtGnTMHfuXDRu3BimpqYa+7Vl3R8R3Nzc0KNHD/j7+8PMzAyxsbGwt7fHqVOn0LVrV42zwdqKZ2BKyNSpU/HNN9+ovzleatu2LX7++WeBycSys7MDO3PhcnNz1TNhHjp0CJ06dQIA1K1bF0lJSSKjCbd582Zs3boVHTt2FB1Fq1lZWeGTTz7B1atXcfXqVZw7dw4DBgxA+fLlsWbNGrRu3Vp0xFL18vulU6dOGqVXkiQoFArk5+eLiibcuXPnsHHjxgLbLS0t8fDhQwGJ3h4LTAn5EL45SsLixYsxdepU/PLLL6hRo4boOFrFyckJK1euhLe3N0JCQjB37lwAwL1791CxYkXB6cQyMDCAg4OD6BhaKyUlBevXr8eaNWtw48YNdOnSBXv37oWHhwcyMjIwZ84cDBgwALdu3RIdtVSFhYWJjqC1ypUrh6SkpAKX1/7++29UqVJFUKq3JFGJqFKlinTs2DFJkiSpbNmyUnx8vCRJkrRjxw7J3t5eZDShypUrJxkYGEhKpVIqW7asVL58eY2HLgsLC5PKlSsnKZVKadCgQert06ZNkz7//HOBycT78ccfpZEjR0oqlUp0FK3z2WefSfr6+pKTk5O0aNEi6dGjRwWOSUlJkRQKhYB0pK0mTJggffLJJ1JSUpJkZmYmXbt2TYqMjJTs7e2l2bNni45XLDwDU0J69eqFKVOm4I8//oBCoYBKpcKxY8cwceJE9O/fX3Q8YRYvXiw6gtZq3bo1Hj58iLS0NJQvX169fdiwYTAxMRGYTLzIyEiEhYVh//79cHJygr6+vsb+HTt2CEomRlxcHOrXrw+lUglLS0uEh4fDzc2tyOMrV66MmzdvlmJC7XH06FH88ssvuHHjBv744w9UqVIF69evR82aNfHJJ5+IjifMd999Bz8/P9jZ2SE/Px+Ojo7Iz89Hnz59MH36dNHxioWDeEtITk4O/Pz8EBQUhPz8fJQpU0b9zREUFKTztwxT4fLy8nDkyBHEx8ejT58+MDMzw71792Bubo6yZcuKjifMoEGDXrt/zZo1pZREO+jp6SEpKQmWlpawt7fH6dOndf4yY2G2b9+Ofv36wdfXF+vXr8fFixdhb2+Pn3/+Gfv27cO+fftERxQuMTER58+fR3p6Oho1aoTatWuLjlRsLDAl7Pbt2zh37pwsvzlKWlZWFnJycjS26fJdAbdu3YKXlxcSExORnZ2Nq1evwt7eHmPHjkV2djZWrlwpOiJpiYoVK2Lfvn1o1qwZlEolUlJSULlyZdGxtE6jRo0wfvx49O/fX+NOm7///hsdOnRAcnKy6IjCREZGyv4MlO7dV1dK5syZg8zMTNjZ2aFjx47o2bMnateujefPn2POnDmi4wmTkZGBUaNGwdLSEqampihfvrzGQ5eNHTsWTZo0wePHj2FsbKze/vnnnyM0NFRgMtI23bp1Q6tWrVCzZk0oFAo0adIE9vb2hT502ZUrV+Du7l5gu4WFhc7P0Nu2bVvUrFkT//3vf3Hx4kXRcd4Jx8CUkICAAAwfPrzA2IXMzEwEBATo7KRkkydPRlhYGFasWIF+/fph+fLluHv3Ln755Rd8//33ouMJdfToURw/fhwGBgYa22vUqIG7d+8KSqU9tm3bhq1btyIxMbHAmbuzZ88KSiXGr7/+iq5du+L69esYM2YMhg4dqjFdA71gbW2N69evF7jjMTIyUufL3b1797B582Zs2rQJ33//PVxcXODr64vevXujatWqouMVj9gxxB8uhUIh3b9/v8D20NBQqVKlSgISaQc7OzspLCxMkiRJPfJdkiRp3bp1UocOHQQmE69cuXLShQsXJEnSvHPt6NGjkqWlpchowi1ZskQqW7asNGrUKMnAwED66quvJA8PD8nCwkL673//KzqeUAMHDpTS0tJEx9BK3333neTo6CidOHFCMjMzk44ePSr9/vvvUuXKlaWlS5eKjqc1bty4IX3zzTeSk5OTpKenJ7Vp00Z0pGJhgXnPypUrJ5UvX15SKpXqf798mJubS0qlUho5cqTomMKYmppKt27dkiTpxa3mJ0+elCTpxf9ApqamIqMJ17NnT2no0KGSJL0oMDdu3JCePXsmtW3bVho4cKDgdGLVqVNH2rhxoyRJmuVuxowZkp+fn8hopMVUKpX0zTffSKamppJCoZAUCoVkZGQkTZ8+XXQ0rZOXlyft2bNHatiwoaRUKkXHKRYO4n3P1q5dC0mSMHjwYCxevBgWFhbqfQYGBqhRo8Zrb3f80Lm4uGDZsmVo1aoVPDw80LBhQ/z4449YunQpFixYIIvpq0vKnTt34OnpCUmScO3aNTRp0gTXrl1DpUqVEBERAUtLS9ERhTExMcGlS5dQvXp1WFpaIiQkBA0aNMC1a9fQvHlzPHr0SHTEUtW1a1cEBQXB3NwcXbt2fe2xunaLeWFycnJw/fp1pKenw9HRUafv6PunY8eOYcOGDdi2bRuysrLQuXNn+Pr6wsvLS3S0N+IYmPdswIABAICaNWuiRYsWBear0HWDBg1CbGwsWrVqhalTp8LHxwc///wzcnNzsXDhQtHxhKpatSpiY2OxZcsWxMbGIj09HUOGDIGvr6/GoF5dZG1tjdTUVFSvXh3VqlXDiRMn0KBBA9y8eVMnl6awsLBQT41vbm7ORVHfwMDAAI6OjqJjaJVp06Zh8+bNuHfvHj799FMsWbIEnTt3ltWcUzwD8x6lpaWpbwNOS0t77bG6fLvwq27duoXo6Gg4ODjAxcVFdBzSUl9++SXs7Owwa9YsLF++HJMmTULLli1x5swZdO3aFYGBgaIjkpZ40xmpV+ny2amWLVvC19cXPXv2RKVKlUTHeScsMO/Rq5NLKZXKQv8qkriIGBVh3rx5sLKywuDBgzW2r169Gg8ePMCUKVMEJRNPpVJBpVKhTJkXJ403b96M48ePo3bt2vjqq68K3LmlS9q2bYsdO3agXLlyGtvT0tLQpUsXHD58WEwwQV6d9FCSJOzcuRMWFhZo0qQJACA6OhpPnjxB165ddW4CxA8NC8x7FB4ejpYtW6JMmTIIDw9/7bGtWrUqpVTaZcyYMXBwcMCYMWM0tv/888+4fv26Ti81UKNGDWzcuBEtWrTQ2H7y5En06tVLZ6eCp9dTKpVITk4uMEbq/v37qFKlCnJzcwUlE2/KlClITU3FypUr1bOf5+fnY+TIkTA3N8cPP/wgOGHp2r17Nzp06AB9fX3s3r37tcd26tSplFK9OxYYKlVVqlTB7t270bhxY43tZ8+eRadOnXR6EK+RkREuXbpUYHXYGzduwNHREVlZWYKSifHqej9xcXGvPVYXLz++fE8aNmyIw4cPo0KFCup9+fn5OHDgAH755RckJCQISihe5cqVERkZiTp16mhsv3LlClq0aKFzg79fLbtKZdHz2MrlKgEH8ZagJ0+e4NSpU7h//z5UKpXGPl1d0PHRo0cad2a9ZG5ujocPHwpIpD3s7Oxw7NixAgXm2LFjsLW1FZRKnIYNG6p/2DZs2BAKhaLQAbty+WH7vr18TxQKBdq2bVtgv7GxMZYtWyYgmfbIy8vD5cuXCxSYy5cvF/iZrAtefc0fwutngSkhe/bsga+vL9LT0wvcJaBQKHS2wDg4OODAgQMYNWqUxvb9+/fr/MyYQ4cOxbhx45Cbm6v+hRQaGorJkydjwoQJgtOVvps3b6rX9+Hls4Je3oFlb2+PU6dOaayFZGBgAEtLS51fNHbQoEEYMmQI4uPj0bRpUwAvLsl+//33b1wg9EO3bt06fPHFFzA0NNTYnpOTg82bN8vjd1SpzzyjI2rXri2NHTtWysjIEB1FqwQGBkrGxsbSzJkzpSNHjkhHjhyRZsyYIZmYmEi//vqr6HhCqVQqafLkyZKRkZGkVColpVIpmZiYSAEBAaKjEclSfn6+NH/+fMnW1lY9kZ2tra00f/58KS8vT3Q8oZRKpZSSklJg+8OHDzmRna4zNTXFuXPndP6sQmFWrFiBb7/9Fvfu3QPwYvDq7Nmz5dH4S0F6ejouXboEY2Nj1K5du8BfSLpo7dq1qFSpEry9vQG8WFPr119/haOjIzZt2oTq1asLTijWtWvXEBYWVujlal1dd+2fXk5twSksXihqFfPY2Fi0adMGqampgpIVHwtMCenatSt69eqFnj17io6itR48eABjY2POiklvVKdOHaxYsQJt27ZFVFQU2rVrh8WLF2Pv3r0oU6aMTs/n8dtvv2HEiBGoVKkSrK2tC1yu1rWFLun1GjVqBIVCgdjYWDg5OamnJgBeDP6+efMmvLy8sHXrVoEpi4djYN6jV29L8/b2xqRJk3Dx4kU4OzsXmJFXDreolbR/Nn8Czpw5U+SKy7r8S/r27dtwcHAAAOzatQvdu3fHsGHD0LJlS7Ru3VpsOMG++eYbfPvttzo9T1BRUlJSMHHiRISGhuL+/fsFBoHr4uDvLl26AABiYmLg6emp8Qfky+VuunXrJijd22GBeY9efmO8as6cOQW26dpdE66urggNDUX58uXV7b8ouvzX4suBc56enggODkb79u1x9epVpKSk4PPPPxcdT6iyZcvi0aNHqFatGoKDg+Hv7w/gxa3nz58/F5xOrMePH6NHjx6iY2ilgQMHIjExETNmzICNjQ2XXAAwa9YsAC8u3X/xxRcwMjISnOjdscC8RyqVCjdu3OC4l3/o3LmzehxHYSWPXvjuu++waNEi+Pn5wczMDEuWLEHNmjXx1VdfwcbGRnQ8oT799FN8+eWXaNSoEa5evYqOHTsCAC5cuKDz41969OiB4OBgDB8+XHQUrRMZGYmjR4+iYcOGoqNonZfr9skZC8x75uDggOrVq6Nt27Zo06YN2rRpgypVqoiOJdTLxp+fn482bdrAxcWlwLTnBMTHx6sHqRoYGCAjIwMKhQLjx49H27ZtERAQIDihOMuXL8f06dNx+/ZtbN++HRUrVgTwYlr43r17C04nloODA2bMmIETJ04Uern6n7Ne6xI7OzudXOyzOPLz87Fo0aIiL1lzEK8OOnLkiPpx8uRJ5OTkwN7eXqPQWFlZiY4pTFGzzdKL1aj3798PZ2dnuLi4YNq0aejduzeioqLg5eWFp0+fio6oNZ49e4ZNmzZh1apViI6O1qlLsv/0uv+XFAoFbty4UYpptEtwcDB++ukn/PLLL6hRo4boOFpl5syZWLVqFSZMmIDp06fj66+/RkJCAnbt2oWZM2fKoviywJSgrKwsHD9+XF1oTp06hdzcXNStWxcXLlwQHU+IJk2aYP78+WjXrp3oKFqnT58+aNKkCfz9/TF37lwsW7YMnTt3RkhICFxdXXV6EO9LERERCAwMxPbt22Fra4uuXbuiW7du+Pjjj0VHIy1Uvnx5ZGZmIi8vDyYmJgXOTsnhLENJqVWrFpYuXQpvb2+YmZkhJiZGve3EiRPYuHGj6IhvxAJTCnJycnDs2DHs378fv/zyC9LT03X2L8YDBw5g2rRpmDt3Lho3bgxTU1ON/bo8R0NqaiqysrJga2sLlUqFBQsWqFdcnj59OsqXLy86ohDJyckICgpCYGAg0tLS0LNnT6xcuRKxsbFwdHQUHU9r5OTk4ObNm6hVq5bGrbG6bO3ata/d/yGMA3lXpqamuHTpEqpVqwYbGxv89ddfcHV1xY0bN9CoUSNZnPFlgSkBOTk5OHHiBMLCwtSXkuzs7ODu7g53d3e0atUK1apVEx1TiFcXEHv1jgBJknTu7qy38fz5cxgbG4uOUep8fHwQEREBb29v+Pr6wsvLC3p6etDX12eB+T+ZmZkYPXq0+pf11atXYW9vj9GjR6NKlSqYOnWq4ISkjerUqYN169ahWbNm+OSTT/DZZ59h6tSp2LJlC0aPHo379++LjvhGrOnvWdu2bXHy5EnUrFkTrVq1wldffYWNGzfq/F0kL4WFhYmOICvZ2dlYvnw5FixYgOTkZNFxSt3+/fsxZswYjBgxArVr1xYdRytNmzYNsbGxOHLkCLy8vNTbPTw8MHv2bBaY/5OVlVVgoKoun/H9/PPPERoaimbNmmH06NHo27cvAgMDkZiYiPHjx4uOVywsMO/Z0aNHYWNjg7Zt26J169Zo1aqV+o4JAlq1aiU6gtbJzs7G7NmzERISAgMDA0yePBldunTBmjVr8PXXX0NPT082P1Det8jISAQGBqJx48aoV68e+vXrh169eomOpVV27dqFLVu2oHnz5hpnNZ2cnBAfHy8wmXgZGRmYMmUKtm7dikePHhXYr8tnfL///nv1v7/44gtUq1YNUVFRqF27Nnx8fAQmewsC1l/6oKWnp0v79++XpkyZIjVt2lQyMDCQ6tevL/n5+Ul//PGHdP/+fdERhYuIiJB8fX0lNzc36c6dO5IkSdK6deuko0ePCk4mxuTJkyULCwupW7duko2NjVSmTBlp6NChkrOzs7Rp0yadX3ROkl78fxUYGCi1bNlS0tfXl5RKpbR48WIpLS1NdDThjI2Npfj4eEmSJKls2bLqf8fExEjm5uYiowk3cuRIqV69etK2bdskY2NjafXq1dLcuXOlqlWrSr///rvoePQvcQxMCXv27BkiIyPV42FiY2NRu3ZtnD9/XnQ0IbZv345+/frB19cX69evx8WLF2Fvb4+ff/4Z+/btw759+0RHLHX29vZYvHgxOnXqhPPnz8PFxQUDBw5EYGAgZw4txJUrVxAYGIj169fjyZMn+PTTTzWW8dA17u7u6NGjB0aPHg0zMzPExcWhZs2aGD16NK5du4YDBw6IjihMtWrVsG7dOrRu3Rrm5uY4e/YsHBwcsH79emzatEknf95EREQU6zh3d/cSTvIeiG5QH7r8/HzpxIkT0rx586T27dtLJiYmslmqvCQ0bNhQWrt2rSRJmn8tnj17VrKyshIZTRh9fX31mShJkiQjIyMpLi5OYCJ5yMvLk3bu3Cn5+PiIjiLU0aNHpbJly0rDhw+XjIyMpLFjx0qffvqpZGpqKp05c0Z0PKFMTU2lW7duSZIkSVWqVJFOnjwpSZIk3bhxQzI1NRUZTRiFQlHkQ6lUSkqlUtLT0xMds1iUb6449DZUKhVOnTqFBQsWoEOHDihXrhxatGiB//3vf7C2tsby5ct1emKpK1euFNrsLSws8OTJk9IPpAXy8/NhYGCgfl6mTBmu0F0Menp66NKli06ffQGATz75BDExMcjLy4OzszOCg4NhaWmJqKgoNG7cWHQ8oezt7XHz5k0AQN26ddUrLO/Zs0dnZwN//PhxoY+7d+9i0qRJMDQ0RN26dUXHLBYO4n3PypUrh4yMDFhbW6NNmzZYtGgRWrdujVq1aomOphWsra1x/fr1ArNiRkZG6uwaUpIkYeDAger1orKysjB8+PACc+RwIjsqSq1atfDbb7+JjqF1Bg0ahNjYWLRq1QpTp06Fj48Pfv75Z+Tm5mLhwoWi4wlhYWGh8VylUmH16tUICAiAUqnE8uXLZTM/DgvMe/bDDz+gTZs2+Oijj0RH0UpDhw7F2LFjsXr1aigUCty7dw9RUVGYOHEiZsyYITqeEP/8YdG3b19BSUgu0tLSin2sLt8q/Ordex4eHrh8+TKio6Ph4OAAFxcXgcm0w44dO/Df//4XDx48wLRp0zB69Gj1H1JywEG8VKokScJ3332HefPmITMzEwBgaGiIiRMnYu7cuYLTEcmDUqks9gBvXb5VmAoXHh6OKVOm4Ny5cxg7diymTJlS4MyMHLDAkBA5OTm4fv060tPT4ejoyDEfRG8hPDxc/e+EhARMnToVAwcOhJubGwAgKioKa9euxbx582RzOeB9Wbp0abGPlcOChe9bx44dcejQIQwePBizZ8+GtbW16EjvjAWGiEjG2rVrhy+//BK9e/fW2L5x40b8+uuvOHLkiJhgghR3pXtdXalbqVSiTJkyMDU1fe1ZPDksdMkCQ6UqKysLy5YtQ1hYGO7fvw+VSqWx/+zZs4KSEcmTiYmJen6pV129ehUNGzZUX6olAt68wOVLcjhzx0G8VKqGDBmC4OBgdO/eHU2bNuVEbUT/kp2dHX777TcsWLBAY/uqVatgZ2cnKJV2ys/Px7lz51C9enWdXd1dDsWkuHgGhkqVhYUF9u3bh5YtW4qOQvRB2LdvH7p16wYHBwc0a9YMAHDq1Clcu3YN27dvR8eOHQUnFGfcuHFwdnbGkCFDkJ+fD3d3d0RFRcHExAR79+5F69atRUekf4ET2VGpqlKlCszMzETH0Frr169Hy5YtYWtri1u3bgEAFi9ejD///FNwMtJWHTt2xNWrV+Hj44PU1FSkpqbCx8cHV69e1enyAgDbtm1DgwYNALyYvC4hIQGXL1/G+PHj8fXXXwtOR/8Wz8BQqdq/fz+WLl2KlStXonr16qLjaJUVK1Zg5syZGDduHL799lucP38e9vb2CAoKwtq1axEWFiY6IpGsGBkZ4fr166hatSqGDRsGExMTLF68GDdv3kSDBg3eaj4d0j4cA0OlqkmTJsjKyoK9vT1MTEygr6+vsV8OI99LyrJly/Dbb7+hS5cuGkvdN2nSBBMnThSYjLRRXFxcsY7T5QnbrKyscPHiRdjY2ODAgQNYsWIFACAzMxN6enqC09G/xQJDpap37964e/cuvvvuO1hZWXEQ7ytu3ryJRo0aFdhuaGiIjIwMAYlImzVs2BAKhQKvO4muUCh0eiK7QYMGoWfPnrCxsYFCoYCHhwcA4OTJk7JZ74eKxgJDper48eOIiopSX5em/69mzZqIiYkpcGntwIEDqFevnqBUpK1eLlJIRZs9ezbq16+P27dvo0ePHupp8vX09DB16lTB6cS7c+cOdu/ejcTEROTk5Gjsk8NaUSwwVKrq1q2L58+fi46hlfz9/eHn54esrCxIkoRTp05h06ZNmDdvHlatWiU6HmkZjiErnu7duxfY9iHdSvyuQkND0alTJ9jb2+Py5cuoX78+EhISIEkSXF1dRccrFg7ipVIVHByMgIAAfPvtt3B2di4wBkaXF54DgA0bNmD27NmIj48HANja2iIgIABDhgwRnIxIPoq7nIAuLiXwUtOmTdGhQwcEBATAzMwMsbGxsLS0hK+vL7y8vDBixAjREd+IBYZKlVL54s79f459kSRJp6/X5+XlYePGjfD09ISVlRUyMzORnp4OS0tL0dGIZKc4ywno6lICL5mZmSEmJga1atVC+fLlERkZCScnJ8TGxqJz585ISEgQHfGNeAmJShVvBS5cmTJlMHz4cFy6dAnAi+nhTUxMBKcikieOD3ozU1NT9bgXGxsbxMfHw8nJCQDw8OFDkdGKjQWGSlWrVq2K3Hf+/PlSTKJ9mjZtir///ptjG4ioxDVv3hyRkZGoV68eOnbsiAkTJuDcuXPYsWMHmjdvLjpesbDAkFDPnj3Dpk2bsGrVKkRHR+vsJSQAGDlyJCZMmIA7d+6gcePGMDU11divy/N50Js9ePAAV65cAQDUqVMHlStXFpyItNnChQuRnp4OAAgICEB6ejq2bNmC2rVry+IOJIBjYEiQiIgIBAYGYvv27bC1tUXXrl3RrVs3fPzxx6KjCfNyfNCrXs7zocvjg+j1MjIyMHr0aKxfv179PaKnp4f+/ftj2bJlvBRJhcrNzS1wE8VLDx8+RKVKlUo50dvjGRgqNcnJyQgKCkJgYCDS0tLQs2dPZGdnY9euXXB0dBQdTzhet6d34e/vj/DwcOzevVu9SGpkZCTGjBmDCRMmqGefJXpVr169sG3btgI3VKSkpKBdu3ayuKTPMzBUKnx8fBAREQFvb2/1bXp6enrQ19dHbGwsCwzRO6pUqRK2bdtWYGXlsLAw9OzZEw8ePBATjLTaxx9/DBcXFwQGBqq3JSUloW3btnBycsK2bdsEpiserkZNpWL//v0YMmQIAgIC4O3tzXVIihAfH4/Ro0fDw8MDHh4eGDNmjHpOGKLCZGZmwsrKqsB2S0tLZGZmCkikPfbt24eDBw8W2H7w4EHs379fQCLtsW/fPhw/fhz+/v4AgHv37qF169ZwdnbG1q1bBacrHhYYKhWRkZF49uwZGjdujGbNmuHnn3+Wza16peXgwYNwdHTEqVOn4OLiAhcXF5w8eRJOTk4ICQkRHY+0lJubG2bNmoWsrCz1tufPnyMgIABubm4Ck4k3derUQseOSZKk80sJVK5cGcHBwdi+fTv8/f3RunVrNGrUCJs2bSp0PJ424iUkKlUZGRnYsmULVq9ejVOnTiE/Px8LFy7E4MGDYWZmJjqeUI0aNYKnp6fGStTAix/CwcHBOHv2rKBkpM3OnTsHLy8vZGdnq9cYi42NhZGREQ4ePKie20MXGRsb49KlS6hRo4bG9oSEBDg5OXGRVABXr17Ff/7zH3z66adYv369rBbYZYEhYa5cuYLAwECsX78eT548waeffordu3eLjiWMkZERzp07h9q1a2tsv3r1KlxcXDT+wiZ6VWZmJjZs2IDLly8DAOrVqwdfX18YGxsLTiaWtbU1Nm7ciLZt22psP3ToEPr06YP79+8LSiZG+fLlCy0omZmZMDQ01Li0n5qaWprR3gnvQiJh6tSpgwULFmDevHnYs2cPVq9eLTqSUJUrV0ZMTEyBAhMTE8MlBahIERERaNGiBYYOHaqxPS8vDxEREXB3dxeUTLzOnTtj3Lhx2LlzJ2rVqgUAuH79OiZMmIBOnToJTlf6Fi9eLDrCe8UzMERaYs6cOVi0aBGmTp2KFi1aAACOHTuG+fPnw9/fHzNmzBCckLSRnp4ekpKSCpTcR48ewdLSUqfnD3r69Cm8vLxw5swZVK1aFQBw584d/Oc//8GOHTtQrlw5sQHpX2GBIdISkiRh8eLF+Omnn3Dv3j0AL1ajnjRpEsaMGSOra9NUepRKJVJSUgrMvHv16lU0adIEaWlpgpJpB0mSEBISgtjYWBgbG8PFxUWnz0q9dPbsWejr68PZ2RkA8Oeff2LNmjVwdHTE7NmzYWBgIDjhm7HAEGmhZ8+eAYDOD2ymonXt2hXAi188Xl5eMDQ0VO/Lz89HXFwc6tSpgwMHDoiKSFrs448/xtSpU9GtWzfcuHEDjo6O6Nq1K06fPg1vb29ZXG7iGBgiLcTiQm9iYWEB4MUZBjMzM40BuwYGBmjevHmBcTG6YOnSpRg2bBiMjIywdOnS1x47ZsyYUkqlfa5evYqGDRsCAP744w+0atUKGzduxLFjx9CrVy9ZFBiegSES7J93SBTl8OHDJZyE5CggIAATJ04ssPinrqpZsybOnDmDihUrombNmkUep1AocOPGjVJMpl3Mzc0RHR2N2rVr49NPP8Vnn32GsWPHIjExEXXq1MHz589FR3wjFhgqddeuXUNYWBju378PlUqlsW/mzJmCUomjVCpRvXp1eHt7F7m4GgAsWrSoFFMRydPTp0/VZ6eoaG3btoWdnR08PDwwZMgQXLx4EQ4ODggPD8eAAQOQkJAgOuIbscBQqfrtt98wYsQIVKpUCdbW1hoDUxUKhU5O1vbDDz9gzZo1ePToEXx9fTF48GDUr19fdCwiWXr1rqy2bdvybqMixMXFwdfXF4mJifD398esWbMAAKNHj8ajR4+wceNGwQnfjAWGSlX16tUxcuRITJkyRXQUrRMVFYXVq1dj69atqFOnDgYPHow+ffrA3NxcdDQi2bCwsMCJEydQr169Iu/QoqJlZWWpF9rVdiwwVKrMzc0RExMDe3t70VG0VmZmJv744w8sX74cFy9exL1791hiiIqpW7duOHbsGOrVq4fw8HC0aNGiyFuCOa5M3ngXEpWqHj16IDg4GMOHDxcdRWudPXsW4eHhuHTpEurXry+Lv4SItMXvv/+OtWvXIj4+HuHh4XBycoKJiYnoWFonPz8fixYtwtatW5GYmIicnByN/VxKgOgfHBwcMGPGDJw4cQLOzs4Ffjnr6m2N9+7dQ1BQEIKCgpCWloa+ffvi5MmTcHR0FB2NtNCbbg9+la79P2VsbKz+A+nMmTOYP38+x8AUIiAgAKtWrcKECRMwffp0fP3110hISMCuXbtkczMFLyFRqeJtjQV17NgRYWFhaN++PQYPHgxvb2+UKcO/Laho//z/6MGDB8jMzFT/on7y5AlMTExgaWmpk/9P0ZvVqlULS5cuhbe3N8zMzBATE6PeduLECQ7iJaI3UyqVsLGxgaWl5WuXC9DFO7TozTZu3Ij//e9/CAwMRJ06dQC8WOl96NCh+Oqrr+Dr6ys4Yeny9/fH3LlzYWpqCn9//9ceu3DhwlJKpX1MTU1x6dIlVKtWDTY2Nvjrr7/g6uqKGzduoFGjRnj69KnoiG/EP/OIBHt5+yLRu5gxYwa2bdumLi/Ai5XeFy1ahO7du+tcgfn777+Rm5ur/ndRdH1tsapVqyIpKQnVqlVDrVq1EBwcDFdXV5w+fVpjWQptxgJDpe7OnTvYvXt3oQPHdPEvIhYY+jeSkpKQl5dXYHt+fj5SUlIEJBIrLCys0H+Tps8//xyhoaFo1qwZRo8ejb59+yIwMBCJiYkYP3686HjFwktIVKpCQ0PRqVMn2Nvb4/Lly6hfvz4SEhIgSRJcXV15WyPRW/Lx8cHdu3exatUquLq6AgCio6MxbNgwVKlSBbt37xacUJynT58iPz8fFSpU0NiempqKMmXKcHqCV0RFRSEqKgq1a9eGj4+P6DjFwgJDpapp06bo0KEDAgICYGZmhtjYWFhaWsLX1xdeXl4YMWKE6IhEsvLgwQMMGDAABw4cUN/Vl5eXB09PTwQFBcHS0lJwQnE6dOgAHx8fjBw5UmP7ypUrsXv3buzbt09QMnofWGCoVL062r18+fKIjIyEk5MTYmNj0blzZ1msv0Gkja5evYrLly8DAOrWrYuPPvpIcCLxKlSooJ7U7lWXL19Gy5Yt8ejRI0HJxHibs3GdOnUqwSTvB8fAUKkyNTVVj3uxsbFBfHw8nJycAAAPHz4UGY1I1mrUqAFJklCrVi3ehv9/srOzCx0flJubK4vVlt+3Ll26FOs4hUKB/Pz8kg3zHihFByDd0rx5c0RGRgJ4Mf/JhAkT8O2332Lw4MFo3ry54HTi5Obmol27drh27ZroKCQzmZmZGDJkCExMTODk5ITExEQALxbl+/777wWnE6tp06b49ddfC2xfuXIlGjduLCCRWCqVqlgPOZQXgGdgqJQtXLgQ6enpAF7MBJmeno4tW7agdu3aOnkH0kv6+vqIi4sTHYNkaNq0aYiNjcWRI0fg5eWl3u7h4YHZs2dj6tSpAtOJ9c0338DDwwOxsbFo164dgBc3Epw+fRrBwcGC02mnJ0+e4Pfff8eoUaNER3kjjoEh0hLjx4+HoaGhzv/VTG+nevXq2LJlC5o3b64eGG9vb4/r16/D1dUVaWlpoiMKFRMTgx9++AExMTEwNjaGi4sLpk2bhtq1a4uOplVCQ0MRGBiInTt3wsTERBbjg3gGhkrV6dOnoVKp0KxZM43tJ0+ehJ6eHpo0aSIomXh5eXlYvXo1Dh06hMaNG8PU1FRjvy6foaKiPXjwoNA7jTIyMnR+sjYAaNiwITZs2CA6hla6ffs21qxZgzVr1iAxMRG9evXCzp071WertB3HwFCp8vPzw+3btwtsv3v3Lvz8/AQk0h7nz5+Hq6srzMzMcPXqVfz999/qR0xMjOh4pKWaNGmCv/76S/38ZWlZtWoV3NzcRMXSOllZWUhLS9N46KLc3Fz88ccf8PT0RJ06ddRnqJRKJb7++mt4eXkVWGRXW/EMDJWqixcvqifbelWjRo1w8eJFAYm0B2cNpXfx3XffoUOHDrh48SLy8vKwZMkSXLx4EcePH0d4eLjoeEJlZmZi8uTJ2Lp1a6GXROQyWPV9qlKlCurWrYu+ffti8+bNKF++PACgd+/egpO9PZ6BoVJlaGhY6PTmSUlJvPXzFXfu3MGdO3dExyAZ+OSTTxATE4O8vDw4OzsjODgYlpaWiIqK0sk7bV41adIkHD58GCtWrIChoSFWrVqFgIAA2NraYt26daLjCZGXlweFQgGFQgE9PT3Rcf4diagU9erVS2rVqpX05MkT9bbHjx9LrVq1knr06CEwmXj5+flSQECAZG5uLimVSkmpVEoWFhbSnDlzpPz8fNHxiGTHzs5OCgsLkyRJkszMzKRr165JkiRJ69atkzp06CAwmTjPnz+Xfv/9d6lNmzaSsbGx1LVrV2nHjh2Svr6+dOHCBdHx3grvQqJSdffuXbi7u+PRo0do1KgRgBd3CVhZWSEkJAR2dnaCE4ozbdo0BAYGIiAgAC1btgQAREZGYvbs2Rg6dCi+/fZbwQlJW6lUKly/fh3379+HSqXS2Ofu7i4olXhly5bFxYsXUa1aNVStWhU7duxA06ZNcfPmTTg7O6undNBV8fHxWLNmDdauXYu7d++id+/eGDhwINq2bSuLszMsMFTqMjIysGHDBsTGxqpva+zdu7dsBo6VFFtbW6xcubLAFN5//vknRo4cibt37wpKRtrsxIkT6NOnD27duoV//jiXy4yqJcXFxQXLli1Dq1at4OHhgYYNG+LHH3/E0qVLsWDBAl6m/T8qlQoHDx5EYGAg9uzZAzMzM1nMjM4CQ6QljIyMEBcXV2ANmytXrqBhw4Y6OfU5vVnDhg3x0UcfISAgADY2NgVunbawsBCUTLxFixZBT08PY8aMwaFDh+Dj4wNJkpCbm4uFCxdi7NixoiOWuhs3bsDe3r7I/Q8ePMD69evh7+9fiqneDQsMlbjdu3ejQ4cO0NfXf+NiYnJYQKykNGvWDM2aNcPSpUs1to8ePRqnT5/GiRMnBCUjbWZqaorY2Fg4ODiIjqL1bt26hejoaDg4OMDFxUV0HCHKli2LGjVqoFOnTujcuXOBObnkhAWGSpxSqURycjIsLS2hVBZ945uun+4ODw+Ht7c3qlWrpp6/IyoqCrdv38a+ffvwn//8R3BC0kZt27bF5MmTNZYR0HUqlQo//PADdu/ejZycHLRr1w6zZs2CsbGx6GjCZWVlISQkBH/++Sf27t0LhUKBzz77DJ06dcKnn34KIyMj0RGLjQWGSIvcu3cPy5cvx+XLlwEA9erVw8iRI2Frays4GWmrnTt3Yvr06Zg0aRKcnZ0LjCXTxTMNc+fOxezZs+Hh4QFjY2McPHgQvXv3xurVq0VH0yqSJCEqKgq7d+/G7t27kZiYCA8PD3Tq1Ak+Pj6oXLmy6IivxQJDpSY3NxdeXl5YuXIl1yEhek8KO6upUCggSZLOntWsXbs2Jk6ciK+++goAcOjQIXh7e+P58+evPQus665du4bdu3fjzz//xMmTJ7Fw4UKtniGdBYZKVeXKlXH8+HEWGKL35NatW6/dX7169VJKoj0MDQ1x/fp1jWkZjIyMcP36dVStWlVgMvl49OgRUlNTtfpnNQsMlSquuExEJU1PTw/Jyckal0DMzMwQFxeHmjVrCkymXa5du4awsLAC8wcpFArMmDFDYLLi4dztVKq44jLRv8c7+15PkiQMHDgQhoaG6m1ZWVkYPny4xs+cHTt2iIinFX777TeMGDEClSpVgrW1tcbt93IpMDwDQ6WqTZs2Re5TKBQ4fPhwKaYhkife2fd6gwYNKtZxa9asKeEk2qt69eoYOXIkpkyZIjrKO2OBoRIXFxeH+vXrc/BcMT148ABXrlwBANSpU0fr7wQgIvkxNzdHTEzMaye103b8jUIlrlGjRuppqe3t7Qtd1p5eLLEwePBg2Nrawt3dHe7u7rC1tcWQIUOQmZkpOh4RfUB69OiB4OBg0TH+FY6BoRJXrlw53Lx5E5aWlkhISCiw2By94O/vj/DwcOzevVtjMccxY8ZgwoQJWLFiheCEpC3+OVvz64wZM6YEk5BcOTg4YMaMGThx4kSh8wfJ4fuGl5CoxA0bNgzr1q2DjY0NEhMTUbVq1SJXOr1x40Ypp9MelSpVwrZt29C6dWuN7WFhYejZsycePHggJhhpneLeSaNQKHT6/ykq2uu+h+TyfcMzMFTifv31V3Tt2hXXr1/HmDFjMHToUJiZmYmOpXUyMzNhZWVVYLulpSUvIZGGmzdvio5AMvchfA/xDAyVqkGDBmHp0qWFFpjz58+jfv36AlJph3bt2qFixYpYt26dej2S58+fY8CAAUhNTcWhQ4cEJyQi0h4sMCTUs2fPsGnTJqxatQrR0dE6ecvnS+fPn4enpyeys7PRoEEDAEBsbCyMjIxw8OBBODk5CU5I2qhbt25o2rRpgdthFyxYgNOnT+OPP/4QlIy03Z07d9RrIOXk5Gjsk8OcXCwwJERERAQCAwOxfft22NraomvXrujWrRs+/vhj0dGEyszMxIYNGzQWc/T19eUqulSkypUr4/Dhw3B2dtbYfu7cOXh4eCAlJUVQMtJmoaGh6NSpE+zt7XH58mXUr18fCQkJkCQJrq6uspiTi2NgqNQkJycjKCgIgYGBSEtLQ8+ePZGdnY1du3bB0dFRdDytYGJigqFDh4qOQTKSnp4OAwODAtv19fWRlpYmIBHJwbRp0zBx4kQEBATAzMwM27dvh6WlJXx9feHl5SU6XrFwHhgqFT4+PqhTpw7i4uKwePFi3Lt3D8uWLRMdS6tUq1YN/fv3R2BgoCzuACDt4OzsjC1bthTYvnnzZv5hQEW6dOkS+vfvDwAoU6YMnj9/jrJly2LOnDmYP3++4HTFwzMwVCr279+PMWPGYMSIEVq9uqlI3333HSIiIjB//nwMHToUVapUQatWrdCqVSu0bt2a7xsVasaMGejatSvi4+PRtm1bAC8uD2zatInjX6hIpqam6nEvNjY2iI+PV4+zeznxqLZjgaFSERkZicDAQDRu3Bj16tVDv3790KtXL9GxtErfvn3Rt29fAEBSUhLCw8Oxd+9ejBw5EiqVSqcHOFPRfHx8sGvXLnz33XfYtm0bjI2N4eLigkOHDqFVq1ai45GWat68OSIjI1GvXj107NgREyZMwLlz57Bjxw40b95cdLxi4SBeKlUZGRnYsmULVq9ejVOnTiE/Px8LFy7E4MGDOTcMXgzijYyMxJEjRxAWFoa///4b9erVQ+vWrbFo0SLR8YjoA3Hjxg2kp6fDxcUFGRkZmDBhAo4fP47atWtj4cKFqF69uuiIb8QCQ8JcuXIFgYGBWL9+PZ48eYJPP/0Uu3fvFh1LmBYtWmgUllatWsHd3R3ly5cXHY203JMnT7Bt2zbcuHEDEydORIUKFXD27FlYWVmhSpUqouMRlQgWGBIuPz8fe/bswerVq3W6wFSoUAFKpRLt27dH69at0bp1a3z00UeiY5GWi4uLg4eHBywsLJCQkIArV67A3t4e06dPR2JiItatWyc6Immh06dPQ6VSoVmzZhrbT548CT09PTRp0kRQsuLjXUgknJ6eHrp06aLT5QUAHj16hMOHD6N58+Y4ePAgWrZsiSpVqqBPnz747bffRMcjLeXv74+BAwfi2rVr6hmcAaBjx46IiIgQmIy0mZ+fH27fvl1g+927d+Hn5ycg0dvjGRgiLSRJEqKjo/Hzzz9jw4YNHMRLRbKwsMDZs2dRq1YtmJmZITY2Fvb29rh16xbq1KmDrKws0RFJC5UtWxZxcXGwt7fX2H7z5k24uLjg2bNngpIVH8/AEAk2Z84cZGZm4uzZs1i4cCE6deqEihUrws3NDXFxcRg9ejR27NghOiZpKUNDw0InrLt69SoqV64sIBHJgaGhYaGzNCclJaFMGXncoMwzMESC6enpISkpCba2tmjUqJF67hd3d3dYWFiIjkda7ssvv8SjR4+wdetWVKhQAXFxcerLsu7u7li8eLHoiKSFevfujaSkJPz555/qnzNPnjxBly5dYGlpia1btwpO+GYsMESCKZVKJCcnw8jICObm5qLjkMw8ffoU3bt3x5kzZ/Ds2TPY2toiOTkZbm5u2LdvH0xNTUVHJC109+5duLu749GjR2jUqBEAICYmBlZWVggJCYGdnZ3ghG/GAkMkmFKpREpKCk/3078SGRmJuLg4pKenw9XVFR4eHqIjkZbLyMjAhg0bEBsbq54AsXfv3tDX1xcdrVhYYIgEUyqVsLCwgEKheO1xqamppZSIiEj7yWOkDtEHLiAggONd6K2pVCoEBQVhx44dSEhIgEKhQM2aNdG9e3f069fvjaWYdMvu3bvRoUMH6Ovrv3Haik6dOpVSqnfHMzBEgr0cA2NpaSk6CsmIJEnw8fHBvn370KBBA9StWxeSJOHSpUs4d+4cOnXqhF27domOSVrk1Z81SmXRNyErFApZTNvAMzBEgvGvZHoXQUFBiIiIQGhoKNq0aaOx7/Dhw+jSpQvWrVuH/v37C0pI2kalUhX6b7niPDBEgvEkKL2LTZs24b///W+B8gIAbdu2xdSpU7FhwwYByUjb5ebmol27drh27ZroKP8KCwyRYCqVipeP6K3FxcXBy8uryP0dOnRAbGxsKSYiudDX10dcXJzoGP8aCwwRkQylpqbCysqqyP1WVlZ4/PhxKSYiOenbty8CAwNFx/hXOAaGiEiG8vPzXzvlu56eHvLy8koxEclJXl4eVq9ejUOHDqFx48YFJjxcuHChoGTFxwJDRCRDkiRh4MCBMDQ0LHR/dnZ2KSciOTl//jxcXV0BvFg361VyubGAt1ETEcnQoEGDinXcmjVrSjgJkRgsMERERDrq+vXriI+Ph7u7O4yNjSFJkmzOwHAQLxERkY559OgR2rVrh48++ggdO3ZEUlISAGDIkCGYMGGC4HTFwwJDRESkY8aPHw99fX0kJibCxMREvf2LL77AgQMHBCYrPg7iJSIi0jHBwcE4ePAgqlatqrG9du3auHXrlqBUb4dnYIiIiHRMRkaGxpmXl1JTU4u8s03bsMAQERHpmP/85z9Yt26d+rlCoYBKpcKCBQsKXZ5CG/EuJCIiIh1z/vx5tGvXDq6urjh8+DA6deqECxcuIDU1FceOHUOtWrVER3wjFhgiIiId9PTpU/z888+IjY1Feno6XF1d4efnBxsbG9HRioUFhoiIiGSHdyERERHpoKysLMTFxeH+/ftQqVQa+zp16iQoVfGxwBAREemYAwcOoH///nj48GGBfQqFAvn5+QJSvR3ehURERKRjRo8ejR49eiApKQkqlUrjIYfyAnAMDBERkc4xNzfH33//LYu7jYrCMzBEREQ6pnv37jhy5IjoGP8Kz8AQERHpmMzMTPTo0QOVK1eGs7Mz9PX1NfaPGTNGULLiY4EhIiLSMYGBgRg+fDiMjIxQsWJFKBQK9T6FQoEbN24ITFc8LDBEREQ6xtraGmPGjMHUqVOhVMpzNIk8UxMREdE7y8nJwRdffCHb8gKwwBAREemcAQMGYMuWLaJj/CucyI6IiEjH5OfnY8GCBTh48CBcXFwKDOJduHChoGTFxzEwREREOqZNmzav3R8WFlZKSd4dCwwRERHJDsfAEBERESRJwv79+9G9e3fRUYqFBYaIiEiH3bx5EzNmzEC1atXw+eefIysrS3SkYuEgXiIiIh2TnZ2Nbdu2ITAwEJGRkcjPz8ePP/6IIUOGwNzcXHS8YuEZGCIiIh0RHR2NkSNHwtraGosXL0aXLl1w+/ZtKJVKeHp6yqa8ADwDQ0REpDOaNWuG0aNH48SJE6hTp47oOP8KCwwREZGOaNeuHQIDA3H//n3069cPnp6eGusgyQkvIREREemIgwcP4sKFC6hTpw5GjBgBGxsbjB07FgBkV2Q4DwwREZGOCgkJwZo1a7Bz507Y2dmhe/fu6N69O1xdXUVHeyMWGCIiIh33+PFj/P7771i9ejXi4uKQn58vOtIbscAQERGR2tmzZ3kGhoiIiKgkcBAvERERyQ4LDBEREckOCwwRERHJDgsMERGRDsrLy8OhQ4fwyy+/4NmzZwCAe/fuIT09XXCy4uEgXiIiIh1z69YteHl5ITExEdnZ2bh69Srs7e0xduxYZGdnY+XKlaIjvhHPwBAREemYsWPHokmTJnj8+DGMjY3V2z///HOEhoYKTFZ8XAuJiIhIxxw9ehTHjx+HgYGBxvYaNWrg7t27glK9HZ6BISIi0jEqlarQ2Xbv3LkDMzMzAYneHgsMERGRjmnfvj0WL16sfq5QKJCeno5Zs2ahY8eO4oK9BQ7iJSIi0jF37tyBp6cnJEnCtWvX0KRJE1y7dg2VKlVCREQELC0tRUd8IxYYIiIiHZSXl4fNmzcjLi4O6enpcHV1ha+vr8agXm3GAkNERKRjsrKyYGRkJDrGv8IxMERERDrG0tISAwYMQEhICFQqleg474QFhoiISMesXbsWmZmZ6Ny5M6pUqYJx48bhzJkzomO9FV5CIiIi0lHPnj3Dtm3bsGnTJhw+fBj29vbo27cvZs6cKTraG7HAEBERES5evAhfX1/ExcUVOkeMtuElJCIiIh2VlZWFrVu3okuXLnB1dUVqaiomTZokOlaxcCkBIiIiHXPw4EFs3LgRu3btQpkyZdC9e3cEBwfD3d1ddLRi4yUkIiIiHWNiYoLPPvsMvr6+6NixI/T19UVHemssMERERDrm2bNnslnzqCi8hERERKQD0tLSYG5uDgCQJAlpaWlFHvvyOG3GMzBEREQ6QE9PD0lJSbC0tIRSqYRCoShwjCRJUCgUsrgLiWdgiIiIdMDhw4dRoUIFAEBYWJjgNP8ez8AQERHpmMTERNjZ2RU4CyNJEm7fvo1q1aoJSlZ8LDBEREQ65tXLSa969OgRLC0tZXEJiRPZERER6ZiXY13+KT09XTarVHMMDBERkY7w9/cHACgUCsyYMQMmJibqffn5+Th58iQaNmwoKN3bYYEhIiLSEX///TeAF2dgzp07BwMDA/U+AwMDNGjQABMnThQV761wDAwREZGOGTRoEJYsWSKL+V6KwgJDREREssNLSERERDrozJkz2Lp1KxITE5GTk6Oxb8eOHYJSFR/vQiIiItIxmzdvRosWLXDp0iXs3LkTubm5uHDhAg4fPgwLCwvR8YqFBYaIiEjHfPfdd1i0aBH27NkDAwMDLFmyBJcvX0bPnj1lMYkdwAJDRESkc+Lj4+Ht7Q3gxd1HGRkZUCgUGD9+PH799VfB6YqHBYaIiEjHlC9fHs+ePQMAVKlSBefPnwcAPHnyBJmZmSKjFRsH8RIREekYd3d3hISEwNnZGT169MDYsWNx+PBhhISEoF27dqLjFQtvoyYiItIxqampyMrKgq2tLVQqFRYsWIDjx4+jdu3amD59OsqXLy864huxwBAREZHscAwMERERyQ7HwBAREekIpVJZ6CrUr1IoFMjLyyulRO+OBYaIiEhH7Ny5s8h9UVFRWLp0KVQqVSkmenccA0NERKTDrly5gqlTp2LPnj3w9fXFnDlzUL16ddGx3ohjYIiIiHTQvXv3MHToUDg7OyMvLw8xMTFYu3atLMoLwAJDRESkU54+fYopU6bAwcEBFy5cQGhoKPbs2YP69euLjvZWOAaGiIhIRyxYsADz58+HtbU1Nm3ahM6dO4uO9M44BoaIiEhHKJVKGBsbw8PDA3p6ekUet2PHjlJM9W54BoaIiEhH9O/f/423UcsFz8AQERGR7HAQLxEREckOCwwRERHJDgsMERERyQ4LDBEREckOCwwRlbgaNWpg8eLFomMQ0QeEBYaI1AYOHAiFQgGFQgEDAwM4ODhgzpw5xV6ZNigoCOXKlSuw/fTp0xg2bNh7zdq6dWuMGzeuWMe9fE1GRkb46KOPMG/ePPAGTCJ54zwwRKTBy8sLa9asQXZ2Nvbt2wc/Pz/o6+tj2rRp7/w5K1eu/B4Tvr2hQ4dizpw5yM7OxuHDhzFs2DCUK1cOI0aMEJqLiN4dz8AQkQZDQ0NYW1ujevXqGDFiBDw8PLB7924AwMKFC+Hs7AxTU1PY2dlh5MiRSE9PBwAcOXIEgwYNwtOnT9VnPGbPng2g4CWkJ0+e4Msvv0TlypVhbm6Otm3bIjY2Vr1/9uzZaNiwIdavX48aNWrAwsICvXr1wrNnzwC8OFMUHh6OJUuWqL9WQkJCka/JxMRE/ZoGDRoEFxcXhISEqPfHx8ejc+fOsLKyQtmyZfHxxx/j0KFDGp8jOzsbU6ZMgZ2dHQwNDeHg4IDAwED1/vPnz6NDhw4oW7YsrKys0K9fPzx8+PCd/hsQ0ZuxwBDRaxkbGyMnJwfAi2nIly5digsXLmDt2rU4fPgwJk+eDABo0aIFFi9eDHNzcyQlJSEpKQkTJ04s9HP26NED9+/fx/79+xEdHQ1XV1e0a9cOqamp6mPi4+Oxa9cu7N27F3v37kV4eDi+//57AMCSJUvg5uaGoUOHqr+WnZ3dG1+LJEk4evQoLl++DAMDA/X29PR0dOzYEaGhofj777/h5eUFHx8fJCYmqo/p378/Nm3ahKVLl+LSpUv45ZdfULZsWQAvClnbtm3RqFEjnDlzBgcOHEBKSgp69uz5lu82ERWbRET0fwYMGCB17txZkiRJUqlUUkhIiGRoaChNnDix0OP/+OMPqWLFiurna9askSwsLAocV716dWnRokWSJEnS0aNHJXNzcykrK0vjmFq1akm//PKLJEmSNGvWLMnExERKS0tT7580aZLUrFkz9fNWrVpJY8eOfeNratWqlaSvry+ZmppK+vr6EgDJyMhIOnbs2Gs/zsnJSVq2bJkkSZJ05coVCYAUEhJS6LFz586V2rdvr7Ht9u3bEgDpypUrb8xIRG+PY2CISMPevXtRtmxZ5ObmQqVSoU+fPupLQYcOHcK8efNw+fJlpKWlIS8vD1lZWcjMzISJiUmxPn9sbCzS09NRsWJFje3Pnz9HfHy8+nmNGjVgZmamfm5jY4P79++/02vy9fXF119/jcePH2PWrFlo0aIFWrRood6fnp6O2bNn46+//kJSUhLy8vLw/Plz9RmYmJgY6OnpoVWrVkW+prCwMPUZmVfFx8fjo48+eqfcRFQ0Fhgi0tCmTRusWLECBgYGsLW1RZkyL35MJCQk4LPPPsOIESPw7bffokKFCoiMjMSQIUOQk5NT7AKTnp4OGxsbHDlypMC+V+9g0tfX19inUCigUqne6TVZWFjAwcEBALB161Y4ODigefPm8PDwAABMnDgRISEh+PHHH+Hg4ABjY2N0795dfenM2Nj4ja/Jx8cH8+fPL7DPxsbmnTIT0euxwBCRBlNTU/Uv+1dFR0dDpVLhp59+glL5Yvjc1q1bNY4xMDBAfn7+az+/q6srkpOTUaZMGdSoUeOdcxbnaxWmbNmyGDt2LCZOnIi///4bCoUCx44dw8CBA/H5558DeFFIXh0U7OzsDJVKhfDwcHXpeZWrqyu2b9+OGjVqqAsfEZUsDuIlomJxcHBAbm4uli1bhhs3bmD9+vVYuXKlxjE1atRAeno6QkND8fDhQ2RmZhb4PB4eHnBzc0OXLl0QHByMhIQEHD9+HF9//TXOnDlT7Dw1atTAyZMnkZCQgIcPH77V2ZmvvvoKV69exfbt2wEAtWvXxo4dOxATE4PY2Fj06dNH4/PVqFEDAwYMwODBg7Fr1y7cvHkTR44cURc4Pz8/pKamonfv3jh9+jTi4+Nx8OBBDBo06J1KFhG9GQsMERVLgwYNsHDhQsyfPx/169fHhg0bMG/ePI1jWrRogeHDh+OLL75A5cqVsWDBggKfR6FQYN++fXB3d8egQYPw0UcfoVevXrh16xasrKyKnWfixInQ09ODo6MjKleurHHH0JtUqFAB/fv3x+zZs6FSqbBw4UKUL18eLVq0gI+PDzw9PeHq6qrxMStWrED37t0xcuRI1K1bF0OHDkVGRgYAwNbWFseOHUN+fj7at28PZ2dnjBs3DuXKlVOfrSKi90shSZyOkoiIiOSFfxoQERGR7LDAEBERkeywwBAREZHssMAQERGR7LDAEBERkeywwBAREZHssMAQERGR7LDAEBERkeywwBAREZHssMAQERGR7LDAEBERkeywwBAREZHs/D8jNCfxrbUPZAAAAABJRU5ErkJggg==\n",
+      "text/plain": [
+       "<Figure size 640x480 with 1 Axes>"
+      ]
+     },
+     "metadata": {},
+     "output_type": "display_data"
+    }
+   ],
+   "source": [
+    "df['Patient Race']\\\n",
+    ".value_counts()\\\n",
+    ".plot(kind='bar')"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "a2b7302a",
+   "metadata": {
+    "papermill": {
+     "duration": 0.006585,
+     "end_time": "2026-07-09T02:14:26.644051+00:00",
+     "exception": false,
+     "start_time": "2026-07-09T02:14:26.637466+00:00",
+     "status": "completed"
+    },
+    "tags": []
+   },
+   "source": [
+    "# 📊 Step 8 — Business Analysis\n",
+    "\n",
+    "Several business-oriented analyses were conducted in MySQL.\n",
+    "\n",
+    "## Establish Key Performance Indicator (KPI)\n",
+    "1. Total Patients\n",
+    "2. Average Waittime\n",
+    "3. Admission Rate\n",
+    "4. Average Satisfaction Score\n",
+    "5. Survey Response Rate\n",
+    "\n",
+    "## Patient Volume Analysis\n",
+    "\n",
+    "Questions:\n",
+    "\n",
+    "- What are the busiest admission hours?\n",
+    "- What are the busiest days?\n",
+    "- Are there monthly trends in patient volume?\n",
+    "\n",
+    "---\n",
+    "\n",
+    "## Demographic Analysis\n",
+    "\n",
+    "Questions:\n",
+    "\n",
+    "- Which age groups visit most frequently?\n",
+    "- What is the gender distribution?\n",
+    "- What is the racial distribution?\n",
+    "\n",
+    "---\n",
+    "\n",
+    "## Wait Time Analysis\n",
+    "\n",
+    "Questions:\n",
+    "\n",
+    "- Which age groups wait the longest?\n",
+    "- Are there wait time differences by gender?\n",
+    "- Which departments have the highest waiting times?\n",
+    "\n",
+    "---\n",
+    "\n",
+    "## Admission Analysis\n",
+    "\n",
+    "Questions:\n",
+    "\n",
+    "- Which age groups have the highest admission rates?\n",
+    "- Does admission vary by gender?\n",
+    "- Which referral departments are associated with higher admission rates?\n",
+    "\n",
+    "---\n",
+    "\n",
+    "## Patient Experience Analysis\n",
+    "\n",
+    "Questions:\n",
+    "\n",
+    "- Which groups report the highest satisfaction?\n",
+    "- Is patient satisfaction associated with waiting time?\n"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "43d4b026",
+   "metadata": {
+    "papermill": {
+     "duration": 0.006595,
+     "end_time": "2026-07-09T02:14:26.657425+00:00",
+     "exception": false,
+     "start_time": "2026-07-09T02:14:26.650830+00:00",
+     "status": "completed"
+    },
+    "tags": []
+   },
+   "source": [
+    "All of those were analyzed and performed by using SQL :\n",
+    "\n",
+    "### BUSINESS ANALYSIS IN SQL\n",
+    "\n",
+    "#### KPI 1 : TOTAL PATIENTS\n",
+    "```text\n",
+    "SELECT COUNT(*) AS total_patients\n",
+    "FROM patient_flow;\n",
+    "```\n",
+    "\n",
+    "#### KPI 2 : AVERAGE WAIT TIME\n",
+    "```text\n",
+    "SELECT ROUND(AVG(patient_waittime),2) \n",
+    "AS avg_wait_time\n",
+    "FROM patient_flow;\n",
+    "```\n",
+    "#### KPI 3 : ADMISSION RATE\n",
+    "```text\n",
+    "SELECT\n",
+    "ROUND(AVG(Admission_Binary)*100,2)\n",
+    "AS admission_rate_pct\n",
+    "FROM patient_flow;\n",
+    "```\n",
+    "#### KPI 4 : AVERAGE SATISFACTION SCORE\n",
+    "```text\n",
+    "SELECT\n",
+    "ROUND(AVG(patient_satisfaction_score),2)\n",
+    "AS avg_satisfaction_score\n",
+    "FROM patient_flow\n",
+    "WHERE patient_satisfaction_score IS NOT NULL;\n",
+    "```\n",
+    "#### KPI 5 : SURVEY RESPONSE RATE\n",
+    "```text\n",
+    "SELECT\n",
+    "ROUND(\n",
+    "    SUM(CASE \n",
+    "        WHEN patient_satisfaction_score IS NOT NULL \n",
+    "        AND TRIM(patient_satisfaction_score) != '' \n",
+    "        THEN 1 ELSE 0 \n",
+    "    END) \n",
+    "    * 100.0 / COUNT(*)\n",
+    ", 2) AS surveysatisfaction_response_rate\n",
+    "FROM patient_flow;\n",
+    "\n",
+    "SELECT\n",
+    "ROUND(\n",
+    "    SUM(CASE WHEN patient_race = 'Declined to Identify' THEN 0 ELSE 1 END) \n",
+    "    * 100.0 / COUNT(*)\n",
+    ", 2) AS surveyrace_response_rate\n",
+    "FROM patient_flow;\n",
+    "```\n",
+    "### PATIENT VOLUME ANALYSIS\n",
+    "#### ANALYSIS 1 : Peak Admission Hour\n",
+    "```text\n",
+    "SELECT Admission_Hour,\n",
+    "COUNT(*) AS total_patients\n",
+    "FROM patient_flow\n",
+    "GROUP BY Admission_Hour\n",
+    "ORDER BY total_patients DESC;\n",
+    "```\n",
+    "#### ANALYSIS 2 : Patient Volume by Day\n",
+    "```text\n",
+    "SELECT\n",
+    "Admission_Day,\n",
+    "COUNT(*) AS total_patients\n",
+    "FROM patient_flow\n",
+    "GROUP BY Admission_Day\n",
+    "ORDER BY total_patients DESC;\n",
+    "```\n",
+    "#### ANALYSIS 3 : Patient Volume by Month\n",
+    "```text\n",
+    "SELECT\n",
+    "Admission_Month,\n",
+    "COUNT(*) AS total_patients\n",
+    "FROM patient_flow\n",
+    "GROUP BY Admission_Month\n",
+    "ORDER BY total_patients DESC;\n",
+    "```\n",
+    "### DEMOGRAPHIC ANALYSIS\n",
+    "#### ANALYSIS 4 : Patient Distribution by Gender\n",
+    "```text\n",
+    "SELECT\n",
+    "patient_gender,\n",
+    "COUNT(*) AS total_patients\n",
+    "FROM patient_flow\n",
+    "GROUP BY patient_gender\n",
+    "ORDER BY total_patients DESC;\n",
+    "```\n",
+    "#### ANALYSIS 5  : Patient Distribution By Age Group\n",
+    "```text\n",
+    "SELECT\n",
+    "Age_Group,\n",
+    "COUNT(*) AS total_patients\n",
+    "FROM patient_flow\n",
+    "GROUP BY Age_Group\n",
+    "ORDER BY total_patients DESC;\n",
+    "```\n",
+    "#### ANALYSIS 6 : Patient Distribution By Race\n",
+    "```text\n",
+    "SELECT\n",
+    "patient_race,\n",
+    "COUNT(*) AS total_patients\n",
+    "FROM patient_flow\n",
+    "GROUP BY patient_race\n",
+    "ORDER BY total_patients DESC;\n",
+    "```\n",
+    "### WAIT TIME ANALYSIS\n",
+    "#### ANALYSIS 7 : Average Wait Time by Age Group\n",
+    "```text\n",
+    "SELECT Age_Group,\n",
+    "ROUND(AVG(patient_waittime),2)\n",
+    "AS avg_wait_time\n",
+    "FROM patient_flow\n",
+    "GROUP BY Age_Group\n",
+    "ORDER BY avg_wait_time DESC;\n",
+    "```\n",
+    "#### ANALYSIS 8 : Average Wait Time by Gender\n",
+    "```text\n",
+    "SELECT patient_gender,\n",
+    "ROUND(AVG(patient_waittime),2)\n",
+    "AS avg_wait_time\n",
+    "FROM patient_flow\n",
+    "GROUP BY patient_gender\n",
+    "ORDER BY avg_wait_time DESC;\n",
+    "```\n",
+    "#### ANALYSIS 9 : Average Wait Time by Race\n",
+    "```text\n",
+    "SELECT patient_race,\n",
+    "ROUND(AVG(patient_waittime),2)\n",
+    "AS avg_wait_time\n",
+    "FROM patient_flow\n",
+    "GROUP BY patient_race\n",
+    "ORDER BY avg_wait_time DESC;\n",
+    "```\n",
+    "#### ANALYSIS 10 : Average Wait Time by Referral Department\n",
+    "```text\n",
+    "SELECT department_referral,\n",
+    "ROUND(AVG(patient_waittime),2)\n",
+    "AS avg_wait_time\n",
+    "FROM patient_flow\n",
+    "GROUP BY department_referral\n",
+    "ORDER BY avg_wait_time DESC;\n",
+    "```\n",
+    "### ADMISSION ANALYSIS\n",
+    "#### ANALYSIS 11 : Admission Rate by Age Group\n",
+    "```text\n",
+    "SELECT Age_Group,\n",
+    "ROUND(AVG(Admission_Binary)*100,2)\n",
+    "AS admission_rate_pct\n",
+    "FROM patient_flow\n",
+    "GROUP BY Age_Group\n",
+    "ORDER BY admission_rate_pct DESC;\n",
+    "```\n",
+    "#### ANALYSIS 12 : Admission Rate by Gender\n",
+    "```text\n",
+    "SELECT patient_gender,\n",
+    "ROUND(AVG(Admission_Binary)*100,2)\n",
+    "AS admission_rate_pct\n",
+    "FROM patient_flow\n",
+    "GROUP BY patient_gender\n",
+    "ORDER BY admission_rate_pct DESC;\n",
+    "```\n",
+    "#### ANALYSIS 13 : Admission Rate by Race\n",
+    "```text\n",
+    "SELECT patient_race,\n",
+    "ROUND(AVG(Admission_Binary)*100,2)\n",
+    "AS admission_rate_pct\n",
+    "FROM patient_flow\n",
+    "GROUP BY patient_race\n",
+    "ORDER BY admission_rate_pct DESC;\n",
+    "```\n",
+    "#### ANALYSIS 14 : Admission Rate by Referral Department\n",
+    "```text\n",
+    "SELECT department_referral,\n",
+    "ROUND(AVG(Admission_Binary)*100,2)\n",
+    "AS admission_rate_pct\n",
+    "FROM patient_flow\n",
+    "GROUP BY department_referral\n",
+    "ORDER BY admission_rate_pct DESC;\n",
+    "```\n",
+    "### PATIENT SATISFACTION ANALYSIS\n",
+    "#### ANALYSIS 15 : Satisfaction Score by Age Group\n",
+    "```text\n",
+    "SELECT Age_Group,\n",
+    "ROUND(AVG(patient_satisfaction_score),2)\n",
+    "AS avg_satisfaction\n",
+    "FROM patient_flow\n",
+    "WHERE patient_satisfaction_score IS NOT NULL\n",
+    "GROUP BY Age_Group\n",
+    "ORDER BY avg_satisfaction DESC;\n",
+    "```\n",
+    "#### ANALYSIS 16 : Satisfaction Score by Gender\n",
+    "```text\n",
+    "SELECT patient_gender,\n",
+    "ROUND(AVG(patient_satisfaction_score),2)\n",
+    "AS avg_satisfaction\n",
+    "FROM patient_flow\n",
+    "WHERE patient_satisfaction_score IS NOT NULL\n",
+    "GROUP BY patient_gender\n",
+    "ORDER BY avg_satisfaction DESC;\n",
+    "```\n",
+    "#### ANALYSIS 17 : Satisfaction Score by Referral Department\n",
+    "```text\n",
+    "SELECT department_referral,\n",
+    "ROUND(AVG(patient_satisfaction_score),2)\n",
+    "AS avg_satisfaction\n",
+    "FROM patient_flow\n",
+    "WHERE patient_satisfaction_score IS NOT NULL\n",
+    "GROUP BY department_referral\n",
+    "ORDER BY avg_satisfaction DESC;\n",
+    "```\n",
+    "### ADVANCED ANALYSIS\n",
+    "#### ANALYSIS 18 : Admission Rate by Age Group and Gender\n",
+    "```text\n",
+    "SELECT\n",
+    "Age_Group,\n",
+    "patient_gender,\n",
+    "ROUND(AVG(Admission_Binary)*100,2)\n",
+    "AS admission_rate_pct\n",
+    "FROM patient_flow\n",
+    "GROUP BY\n",
+    "Age_Group,\n",
+    "patient_gender\n",
+    "ORDER BY admission_rate_pct DESC;\n",
+    "```\n",
+    "#### ANALYSIS 19 : Wait Time by Age Group and Gender\n",
+    "```text\n",
+    "SELECT\n",
+    "Age_Group,\n",
+    "patient_gender,\n",
+    "ROUND(AVG(patient_waittime),2)\n",
+    "AS avg_wait_time\n",
+    "FROM patient_flow\n",
+    "GROUP BY\n",
+    "Age_Group,\n",
+    "patient_gender\n",
+    "ORDER BY avg_wait_time DESC;\n",
+    "```\n",
+    "#### ANALYSIS 20 - Referral Utilization\n",
+    "```text\n",
+    "SELECT\n",
+    "department_referral,\n",
+    "COUNT(*) AS total_referrals\n",
+    "FROM patient_flow\n",
+    "GROUP BY department_referral\n",
+    "ORDER BY total_referrals DESC;\n",
+    "```"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "4c7eef92",
+   "metadata": {
+    "papermill": {
+     "duration": 0.008299,
+     "end_time": "2026-07-09T02:14:26.673499+00:00",
+     "exception": false,
+     "start_time": "2026-07-09T02:14:26.665200+00:00",
+     "status": "completed"
+    },
+    "tags": []
+   },
+   "source": [
+    "# 📊 Dashboard Development\n",
+    "\n",
+    "An interactive dashboard was developed using **Google Looker Studio**.\n",
+    "\n",
+    "### Dashboard Link\n",
+    "\n",
+    "👉 https://datastudio.google.com/reporting/5430f687-4fdf-4b55-bb1d-b5a7d66255df\n"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "08933387",
+   "metadata": {
+    "papermill": {
+     "duration": 0.007206,
+     "end_time": "2026-07-09T02:14:26.689383+00:00",
+     "exception": false,
+     "start_time": "2026-07-09T02:14:26.682177+00:00",
+     "status": "completed"
+    },
+    "tags": []
+   },
+   "source": [
+    "# 🔍 Key Findings\n"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "23365101",
+   "metadata": {
+    "papermill": {
+     "duration": 0.00702,
+     "end_time": "2026-07-09T02:14:26.704388+00:00",
+     "exception": false,
+     "start_time": "2026-07-09T02:14:26.697368+00:00",
+     "status": "completed"
+    },
+    "tags": []
+   },
+   "source": [
+    "### 1. Low survey response rate may skew satisfaction results\n",
+    "If response rates are low per department, the average satisfaction scores may not reflect true patient experience. Departments with few responses are more vulnerable to outlier feedback, so scores for small-bubble departments like Renal, Neurology, and Gastroenterology should be interpreted with caution. High-volume departments like “No Referral” likely have more representative data.\n",
+    "### 2. Clear trade-off between satisfaction and wait time\n",
+    "Based on current satisfaction score survey, departments with higher average satisfaction scores tend to have longer patient wait times. Gastroenterology, Neurology, and Physiotherapy score highest on satisfaction ∼1.45-1.76 but also have the longest wait times 35.8-37 min.\n",
+    "### 3. “No Referral” dominates patient volume but has mid-low satisfaction\n",
+    "The “No Referral” bubble is the largest, meaning it handles the most patients. However, its avg satisfaction score is only 1.30 and wait time is 35.2 min. High volume + average experience = biggest impact on overall hospital score.\n",
+    "### 4. High-volume departments are fast but not highly rated\n",
+    "General Practice and Orthopedics also have large bubbles. They process patients quickly ∼35 min wait time with moderate satisfaction 1.38-1.40. Efficiency is good, but patient experience can still be improved.\n",
+    "### 5. Low-volume, high-satisfaction outliers exist\n",
+    "Gastroenterology achieves the highest satisfaction 1.76 with a reasonable wait time 35.8 min, but serves fewer patients. This suggests best practices could be replicated.\n",
+    "### 6. Renal has the lowest satisfaction and low volume\n",
+    "Renal scores lowest at 1.21 with the smallest bubble and short wait time 34.7 min. Low wait time isn’t translating to patient satisfaction, indicating other service factors need review."
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "cb222e8c",
+   "metadata": {
+    "papermill": {
+     "duration": 0.006558,
+     "end_time": "2026-07-09T02:14:26.717531+00:00",
+     "exception": false,
+     "start_time": "2026-07-09T02:14:26.710973+00:00",
+     "status": "completed"
+    },
+    "tags": []
+   },
+   "source": [
+    "# 💡 Recommendations\n",
+    "### 1. Improve and monitor survey response rates by department\n",
+    "Target ≥30% response rate per department as a minimum threshold for reliability. Strategies:Send SMS/WhatsApp survey links at discharge when experience is freshUse QR codes on receipts/bedside cards for instant feedback Train staff to explain “1-minute survey helps us serve you better” to boost participationShow response rate % on the same bubble chart using bubble border thickness or color opacity. Faded bubbles = low confidence\n",
+    "### 2. Weight results or add confidence intervals until response rates improve\n",
+    "While response rates are low, use weighted satisfaction scores based on patient volume, or add error bars/“n=xx” labels to each bubble. This prevents overreacting to scores from departments with only 5-10 responses.\n",
+    "### 3. Prioritize “No Referral” for improvement initiatives\n",
+    "Since this group represents the largest patient base, even small gains in satisfaction here will lift overall hospital metrics. Focus on non-wait-time factors: communication, discharge process, staff courtesy.\n",
+    "### 4. Replicate Gastroenterology’s practices\n",
+    "Benchmark what Gastroenterology does differently to achieve 1.76 satisfaction. Document SOPs, staff training, or patient communication methods and pilot them in high-volume departments like GP and Orthopedics.\n",
+    "### 5. Address wait time in Neurology & Physiotherapy\n",
+    "Patients are satisfied despite 36.5-37 min waits, but long waits cap scalability. Review scheduling, triage, and resource allocation to reduce wait time without dropping satisfaction.\n",
+    "### 6. Investigate root cause for low Renal satisfaction\n",
+    "Short wait time but lowest score suggests issues beyond speed. Conduct patient feedback analysis on staff interaction, clarity of treatment, or facility factors specific to Renal.\n",
+    "### 7. Use the quadrant view to set targets\n",
+    "Set targets to move all departments toward the “bottom-right” quadrant: high satisfaction >1.5 and wait time <36 min. Track progress monthly using the same bubble chart."
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "f9be1eb6",
+   "metadata": {
+    "papermill": {
+     "duration": 0.00682,
+     "end_time": "2026-07-09T02:14:26.731084+00:00",
+     "exception": false,
+     "start_time": "2026-07-09T02:14:26.724264+00:00",
+     "status": "completed"
+    },
+    "tags": []
+   },
+   "source": [
+    "# ✅ Conclusion\n",
+    "\n",
+    "This project demonstrates a complete end-to-end healthcare analytics workflow, covering data cleaning, feature engineering, exploratory analysis, business analysis, and dashboard development.\n",
+    "\n",
+    "The findings provide actionable insights that can support operational decision-making, optimize patient flow, and improve patient experience within healthcare facilities."
+   ]
+  }
+ ],
+ "metadata": {
+  "kaggle": {
+   "accelerator": "none",
+   "dataSources": [],
+   "dockerImageVersionId": 28755,
+   "isGpuEnabled": false,
+   "isInternetEnabled": false,
+   "language": "python",
+   "sourceType": "notebook"
+  },
+  "kernelspec": {
+   "display_name": "Python 3",
+   "language": "python",
+   "name": "python3"
+  },
+  "language_info": {
+   "codemirror_mode": {
+    "name": "ipython",
+    "version": 3
+   },
+   "file_extension": ".py",
+   "mimetype": "text/x-python",
+   "name": "python",
+   "nbconvert_exporter": "python",
+   "pygments_lexer": "ipython3",
+   "version": "3.12.13"
+  },
+  "papermill": {
+   "default_parameters": {},
+   "duration": 11.106606,
+   "end_time": "2026-07-09T02:14:27.462067+00:00",
+   "environment_variables": {},
+   "exception": null,
+   "input_path": "__notebook__.ipynb",
+   "output_path": "__notebook__.ipynb",
+   "parameters": {},
+   "start_time": "2026-07-09T02:14:16.355461+00:00",
+   "version": "2.7.0"
+  }
+ },
+ "nbformat": 4,
+ "nbformat_minor": 5
+}
