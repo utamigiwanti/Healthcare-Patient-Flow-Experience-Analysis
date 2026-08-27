@@ -250,37 +250,53 @@ An interactive dashboard was developed using **Google Looker Studio**.
 
 ### Dashboard Link
 
-🔗 https://datastudio.google.com/reporting/5430f687-4fdf-4b55-bb1d-b5a7d66255df
+🔗 https://datastudio.google.com/s/hMOTvQ6jgDg
  
 # 🔍 Key Findings
-### 1. Low survey response rate may skew satisfaction results
-If response rates are low per department, the average satisfaction scores may not reflect true patient experience. Departments with few responses are more vulnerable to outlier feedback, so scores for small-bubble departments like Renal, Neurology, and Gastroenterology should be interpreted with caution. High-volume departments like “No Referral” likely have more representative data.
-### 2. Clear trade-off between satisfaction and wait time
-Based on current satisfaction score survey, departments with higher average satisfaction scores tend to have longer patient wait times. Gastroenterology, Neurology, and Physiotherapy score highest on satisfaction ∼1.45-1.76 but also have the longest wait times 35.8-37 min.
-### 3. “No Referral” dominates patient volume but has mid-low satisfaction
-The “No Referral” bubble is the largest, meaning it handles the most patients. However, its avg satisfaction score is only 1.30 and wait time is 35.2 min. High volume + average experience = biggest impact on overall hospital score.
-### 4. High-volume departments are fast but not highly rated
-General Practice and Orthopedics also have large bubbles. They process patients quickly ∼35 min wait time with moderate satisfaction 1.38-1.40. Efficiency is good, but patient experience can still be improved.
-### 5. Low-volume, high-satisfaction outliers exist
-Gastroenterology achieves the highest satisfaction 1.76 with a reasonable wait time 35.8 min, but serves fewer patients. This suggests best practices could be replicated.
-### 6. Renal has the lowest satisfaction and low volume
-Renal scores lowest at 1.21 with the smallest bubble and short wait time 34.7 min. Low wait time isn’t translating to patient satisfaction, indicating other service factors need review.
+### 1. Overall patient satisfaction is moderate.
+The corrected overall average satisfaction score is **4.99 out of 10**, indicating a moderate level of patient satisfaction among patients who provided a satisfaction rating. The corrected calculation excludes NULL satisfaction records from the denominator, providing a more accurate representation of reported patient experience.
+
+### 2. Patient satisfaction varies across referral departments.
+Satisfaction differs across referral departments. **Gastroenterology (5.80)** records the highest average satisfaction score, followed by **Neurology (5.28)** and **Cardiology (5.14)**. In contrast, **Renal (4.57)** has the lowest score, followed by **Orthopedics (4.86)**. This indicates that patient experience is not uniform across referral departments.
+
+### 3. Longer waiting time does not appear to directly correspond to lower satisfaction in this dataset.
+The Wait Time vs Satisfaction analysis shows that departments with relatively high satisfaction can also have relatively long waiting times. For example, **Neurology** has a satisfaction score of **5.28** despite having one of the higher average wait times, while **Renal** has the lowest satisfaction score (**4.57**) despite having the lowest average wait time among the departments shown. This suggests that waiting time alone may not explain differences in patient satisfaction.
+
+### 4. Admission rate also shows no clear direct relationship with satisfaction.
+The Admission Rate vs Satisfaction analysis shows a relatively scattered pattern across departments. **Renal** has the highest admission rate but the lowest satisfaction score, while **Gastroenterology** has the highest satisfaction score despite having an admission rate around the middle of the observed range. This indicates that admission rate alone does not appear to be a strong predictor of satisfaction in this dataset.
+
+### 5. Patient arrivals are distributed across different days and times, with several noticeable peak periods.
+The admission heatmap shows that patient arrivals occur throughout the day and across all days of the week, but several periods have relatively high admission volumes. Notable peaks include **Friday around 11 AM, Tuesday around 7 AM, and Friday around 7 PM**. These periods may be relevant for staffing and resource planning.
+
+### 6. Demographic differences in satisfaction are generally moderate.
+Satisfaction differences across gender are relatively small, with **Male patients scoring 5.03** and **Female patients 4.96**. Across age groups, **Adults have the highest satisfaction (5.17)** while **Seniors have the lowest (4.77)**. Race groups also show moderate variation, ranging from **4.83 to 5.33**.
+
+### 7. Operational performance should be evaluated using multiple indicators rather than satisfaction alone.
+The analysis suggests that patient experience cannot be explained by a single operational metric. Differences in satisfaction should be considered alongside **wait time, admission rate, admission patterns by day and time, department, patient volume, and satisfaction response rate** to obtain a more comprehensive view of patient flow.
+
 
 # 💡 Recommendations
-### 1. Improve and monitor survey response rates by department
-Target ≥30% response rate per department as a minimum threshold for reliability. Strategies:Send SMS/WhatsApp survey links at discharge when experience is freshUse QR codes on receipts/bedside cards for instant feedback Train staff to explain “1-minute survey helps us serve you better” to boost participationShow response rate % on the same bubble chart using bubble border thickness or color opacity. Faded bubbles = low confidence
-### 2. Weight results or add confidence intervals until response rates improve
-While response rates are low, use weighted satisfaction scores based on patient volume, or add error bars/“n=xx” labels to each bubble. This prevents overreacting to scores from departments with only 5-10 responses.
-### 3. Prioritize “No Referral” for improvement initiatives
-Since this group represents the largest patient base, even small gains in satisfaction here will lift overall hospital metrics. Focus on non-wait-time factors: communication, discharge process, staff courtesy.
-### 4. Replicate Gastroenterology’s practices
-Benchmark what Gastroenterology does differently to achieve 1.76 satisfaction. Document SOPs, staff training, or patient communication methods and pilot them in high-volume departments like GP and Orthopedics.
-### 5. Address wait time in Neurology & Physiotherapy
-Patients are satisfied despite 36.5-37 min waits, but long waits cap scalability. Review scheduling, triage, and resource allocation to reduce wait time without dropping satisfaction.
-### 6. Investigate root cause for low Renal satisfaction
-Short wait time but lowest score suggests issues beyond speed. Conduct patient feedback analysis on staff interaction, clarity of treatment, or facility factors specific to Renal.
-### 7. Use the quadrant view to set targets
-Set targets to move all departments toward the “bottom-right” quadrant: high satisfaction >1.5 and wait time <36 min. Track progress monthly using the same bubble chart.
+### 1. Investigate the factors behind lower satisfaction in Renal and Orthopedics.
+Renal records the lowest satisfaction score (**4.57**) despite having the lowest average wait time among the departments shown. This suggests that improvement efforts should not focus on waiting time alone. Management should investigate other aspects of the patient journey, such as communication, referral processes, service experience, or department-specific workflow.
+
+### 2. Identify and learn from higher-performing departments.
+Gastroenterology, Neurology, and Cardiology show comparatively higher satisfaction scores. Their patient-flow processes and service practices could be reviewed to identify practices that may be applicable to departments with lower satisfaction.
+
+### 3. Use peak admission periods to support staffing and resource planning.
+The admission heatmap indicates several periods of relatively high patient arrivals, particularly around **Friday 11 AM, Tuesday 7 AM, and Friday 7 PM**. These patterns can be used as a starting point for reviewing staffing levels, resource allocation, and operational readiness during high-volume periods.
+
+### 4. Do not use waiting time as the sole measure of patient experience.
+Because the relationship between wait time and satisfaction is not clearly inverse in the current data, reducing waiting time should be combined with improvements in other aspects of the patient journey. Future analysis could examine whether factors such as service quality, communication, referral efficiency, or department workload provide additional explanations for satisfaction differences.
+
+### 5. Monitor department performance using a combined KPI approach.
+Management should evaluate departments using a combination of **average satisfaction, average wait time, admission rate, patient volume, and satisfaction response rate**. A combined view can help distinguish between departments that require patient-experience improvements and those that primarily require operational improvements.
+
+### 6. Pay additional attention to the senior patient group.
+Seniors have the lowest average satisfaction among age groups (**4.77**). Further investigation into accessibility, communication, waiting experience, and other stages of the patient journey could help identify opportunities to improve their experience.
+
+### 7. Strengthen satisfaction data collection.
+Because satisfaction scores contain NULL values, the analysis should continue to report the **number of satisfaction responses and response rate** alongside the average score. Improving response completeness will make department and demographic comparisons more reliable.
+
 
 ## 📁 Repository Structure
 
